@@ -54,8 +54,8 @@
 <meta property="og:description" content="Dahawa Life Plan  An intelligent programming assistant who understands you An intelligent assistant who understands you An assistant who understands you  One is the bottom line reserved for yourself V">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-11-17T15:25:27.904Z">
-<meta property="article:modified_time" content="2026-11-17T15:25:27.904Z">
+<meta property="article:published_time" content="2026-12-04T14:33:51.636Z">
+<meta property="article:modified_time" content="2026-12-04T14:33:51.636Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -129,6 +129,54 @@ var _hmt = _hmt || [];
 <p><strong>One</strong> is the bottom line reserved for yourself</p>
 <h1 id="Versions" class="article-heading"><a href="#Versions" class="headerlink" title="Versions"></a>Versions<a class="article-anchor" href="#Versions" aria-hidden="true"></a></h1><hr>
 <ul>
+<li><p>v2.9.7 ~ v2.9.11 (2026-12-04)</p>
+<ul>
+<li>SearchMessages query composition switched to default OR + explicit AND/OR passthrough: buildFtsQuery recognizes standalone AND/OR keywords (case-insensitive), splits into groups by OR, AND-joins within groups with parentheses, avoiding undefined FTS5 mixed-precedence behavior</li>
+<li>since/until parameters converged from epoch ms to a single format YYYY-MM-DDTHH:mm:ss (local time, second precision); the tool layer strictly validates with a regex, rejecting Date.parse’s lenient mis-parsing — more LLM-friendly</li>
+<li>SearchMessages tool description switched to English-only, clarifying when to proactively search: search conversation history first when the current context has no answer, covering compacted-away history</li>
+<li>Optimized historical message query prompts and ordering</li>
+</ul>
+</li>
+<li><p>v2.9.4 ~ v2.9.6 (2026-12-02 ~ 2026-12-03)</p>
+<ul>
+<li>Web client completed rendering for the three Hmem tools: added and registered ToolUse/ToolResult components for SearchMessages/GetMessageTimeline/GetMessagesByIds</li>
+<li>Message search index self-pollution protection: tool_use/tool_result blocks of SearchMessages/GetMessageTimeline/GetMessagesByIds (including the legacy name GetMessageContext) are no longer indexed; pure search-tool messages become whole-row placeholders (content_text emptied, uuid/timestamps preserved), leaving no holes in the timeline and keeping the reference chain intact</li>
+<li>LSP server stderr output is now split line-by-line by leading level markers (I/W/E) into the unified logger instead of console.error to the terminal, fixing clangd’s normal startup logs being misdisplayed as errors</li>
+<li>Removed .git from the rootPatterns of clangd/omnisharp/kotlin-language-server/rust-analyzer/solargraph, avoiding unrelated language servers being started in any git project</li>
+<li>hawa-channel fixed message loss from the dws exit race: subprocess finalization switched from exit to close (the stdio buffer may still hold unread message lines at exit); webhook bind failures (e.g., port occupied) degrade to logged errors and keep running, no longer taking down DingTalk listening</li>
+</ul>
+</li>
+<li><p>v2.9.3 (2026-11-27 ~ 2026-12-02)</p>
+<ul>
+<li>SQLite message search Phase 1 launched<ul>
+<li>Added the hmemory module and three tools — SearchMessages/GetMessageTimeline/GetMessagesByIds — supporting full-text search of historical session messages, timeline backtracking, and batch message retrieval by id</li>
+<li>Message search tools grouped under src/tools/Hmem; GetMessageContext converged to single-anchor messageId same-session queries and renamed to GetMessageTimeline</li>
+</ul>
+</li>
+<li>Memory system enhancements<ul>
+<li>Memory recall switched to systemAutoMemory placeholder messages: history stores only paths, expanded at send time, fixing prefix cache misses</li>
+<li>Memory directory writes allowed directly: isMemoryPath check runs before sensitive-path checks, with the bypassPermissions branch likewise moved ahead — writing memory files no longer prompts for confirmation</li>
+<li>Edit/Write tools show userFacingName as Update memory on memory paths</li>
+<li>Memory subagent tool usage optimized: an explicit tool list is specified instead of granting all tools</li>
+<li>/memory panel toggle state styling: on shows green (theme success color), unselected off shows dim</li>
+<li>Fixed a bug where the memory-extraction tool count was empty under lazy loading</li>
+</ul>
+</li>
+<li>hawa-channel DingTalk listening added a sender whitelist filter (DINGTALK_SENDER_FILTER)</li>
+</ul>
+</li>
+<li><p>v2.9.1 ~ v2.9.2 (2026-11-25 ~ 2026-11-26)</p>
+<ul>
+<li>Added a voice announcement tool</li>
+<li>Voice announcement switched to the cross-platform say framework and fixed Chinese speech on Windows</li>
+</ul>
+</li>
+<li><p>v2.9.0 (2026-11-19 ~ 2026-11-22)</p>
+<ul>
+<li>Project restructured into a multi-module layout</li>
+<li>Added the hawa-channel module: implemented the notification pipeline and integrated with hawa-code; optimized Channel publishing</li>
+</ul>
+</li>
 <li><p>v2.8.12 (2026-11-13 ~ 2026-11-17)</p>
 <ul>
 <li>Added codemode.cli, in-sandbox CLI execution for codemode: the sandbox can now execute CLI commands directly (bash semantics, 60s timeout by default, output tail-truncated at 30000 chars); security validation reuses BANNED_COMMANDS and the cd restriction rules; timeout/abort forcibly kills the process tree cross-platform; new codemodeCli setting (disabled by default) with a /config panel toggle</li>
@@ -1325,7 +1373,7 @@ var _hmt = _hmt || [];
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-11-17T15:25:27.904Z" itemprop="dateModified">Last updated: 2026-11-17</time>
+                <time class="article-footer-updated" datetime="2026-12-04T14:33:51.636Z" itemprop="dateModified">Last updated: 2026-12-04</time>
                 
               </footer>
               
