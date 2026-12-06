@@ -46,16 +46,16 @@
   <!-- RSS -->
   <link rel="alternate" href="/atom.xml" title="Hawa Code" type="application/atom+xml">
   <!-- Open Graph -->
-  <meta name="description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.7 ~ v2.9.11 (2026-12-04)  SearchMessages 查询组合改为默认 OR + 显式 AND&#x2F;OR 透传：buildFtsQuery 识别独立 AND&#x2F;OR 关键字（大小写不敏感），按 OR 切分成组、组内 A">
+  <meta name="description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.12 (2026-12-05 ~ 2026-12-06)  MessageArchiving 占位符与 id marker 全部去除 &lt;system&gt; 标签（第二轮修订）：tool_result&#x2F;input field&#x2F;thin">
 <meta property="og:type" content="website">
 <meta property="og:title" content="关于">
 <meta property="og:url" content="https://www.hawacode.com/about/">
 <meta property="og:site_name" content="Hawa Code">
-<meta property="og:description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.7 ~ v2.9.11 (2026-12-04)  SearchMessages 查询组合改为默认 OR + 显式 AND&#x2F;OR 透传：buildFtsQuery 识别独立 AND&#x2F;OR 关键字（大小写不敏感），按 OR 切分成组、组内 A">
+<meta property="og:description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.12 (2026-12-05 ~ 2026-12-06)  MessageArchiving 占位符与 id marker 全部去除 &lt;system&gt; 标签（第二轮修订）：tool_result&#x2F;input field&#x2F;thin">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-12-04T14:33:07.149Z">
-<meta property="article:modified_time" content="2026-12-04T14:33:07.149Z">
+<meta property="article:published_time" content="2026-12-06T10:46:28.584Z">
+<meta property="article:modified_time" content="2026-12-06T10:46:28.584Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -129,6 +129,15 @@ var _hmt = _hmt || [];
 <p><strong>一个</strong>   是留给自己的底线</p>
 <h1 id="版本" class="article-heading"><a href="#版本" class="headerlink" title="版本"></a>版本<a class="article-anchor" href="#版本" aria-hidden="true"></a></h1><hr>
 <ul>
+<li><p>v2.9.12 (2026-12-05 ~ 2026-12-06)</p>
+<ul>
+<li>MessageArchiving 占位符与 id marker 全部去除 <code>&lt;system&gt;</code> 标签（第二轮修订）：tool_result/input field/thinking 三类占位符及 tool_use_id/thinking_id marker 改为纯方括号格式，input field 占位符携带字段路径与“原值已隐藏、先 unarchive 再复用”指引，防止模型误当系统指令或把占位符当真实值复制写盘</li>
+<li>MessageArchiving archiveIds 入参收紧为白名单：value 仅允许 <code>__tool_result__</code>/<code>__tool_input__</code>/<code>__thinking__</code> 三种标记，显式字段路径等其他值在 validateInput 直接报错，非法入参从静默 skipped 变为显式校验错误</li>
+<li>Web 端新增查询建议（query suggestion）：与 CLI 端 placeholder 提示同源，空输入时展示在输入框占位符，Tab 接受后可编辑，空输入回车直接提交建议</li>
+<li>CLI 端输入框支持 Tab/右箭头将占位符建议接受为可编辑的真实输入，输入非空时不拦截，不影响斜杠命令补全与光标移动</li>
+<li>新增 countPromptTokens 脚本</li>
+</ul>
+</li>
 <li><p>v2.9.7 ~ v2.9.11 (2026-12-04)</p>
 <ul>
 <li>SearchMessages 查询组合改为默认 OR + 显式 AND/OR 透传：buildFtsQuery 识别独立 AND/OR 关键字（大小写不敏感），按 OR 切分成组、组内 AND 连接并包括号，避免 FTS5 混用优先级未定义问题</li>
@@ -1383,7 +1392,7 @@ var _hmt = _hmt || [];
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-12-04T14:33:07.149Z" itemprop="dateModified">上次更新：2026-12-04</time>
+                <time class="article-footer-updated" datetime="2026-12-06T10:46:28.584Z" itemprop="dateModified">上次更新：2026-12-06</time>
                 
               </footer>
               
