@@ -54,8 +54,8 @@
 <meta property="og:description" content="Dahawa Life Plan  An intelligent programming assistant who understands you An intelligent assistant who understands you An assistant who understands you  One is the bottom line reserved for yourself V">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-12-06T10:48:23.432Z">
-<meta property="article:modified_time" content="2026-12-06T10:48:23.432Z">
+<meta property="article:published_time" content="2026-12-07T15:00:43.170Z">
+<meta property="article:modified_time" content="2026-12-07T15:00:43.170Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -129,6 +129,14 @@ var _hmt = _hmt || [];
 <p><strong>One</strong> is the bottom line reserved for yourself</p>
 <h1 id="Versions" class="article-heading"><a href="#Versions" class="headerlink" title="Versions"></a>Versions<a class="article-anchor" href="#Versions" aria-hidden="true"></a></h1><hr>
 <ul>
+<li><p>v2.9.13 (2026-12-07)</p>
+<ul>
+<li>Loop scheduled tasks gained an optional guard pre-script: the prompt is delivered only when the exit code is 0; non-zero exit/timeout/execution errors are silently skipped with skipCount accumulated, and guard concurrency protection prevents re-entry; guard stdout is truncated to 4000 chars and delivered with the prompt as a [Guard output] section</li>
+<li>ShellProxy added a unified runScript entry: the bash branch wraps execution in a sub-shell to keep explicit exit semantics correct (avoiding killing the persistent shell and causing hangs), while the PowerShell branch runs in an independent process natively</li>
+<li>CronCreate/CronList tools and web client components now display the guard preview and skip count, with guard usage guidance added to tool prompts</li>
+<li>Added the hawa-ssh module: a standalone local MCP server providing secure remote SSH capabilities, exposing three tools (listHost/execute/transfer) backed by an ssh2 connection pool; passwords are managed out-of-band via masked CLI input and never enter conversations, command arguments, or logs; callable from codemode as codemode.ssh.*</li>
+</ul>
+</li>
 <li><p>v2.9.12 (2026-12-05 ~ 2026-12-06)</p>
 <ul>
 <li>MessageArchiving placeholders and id markers fully dropped the <code>&lt;system&gt;</code> tag (second-round revision): all three placeholder types (tool_result/input field/thinking) and the tool_use_id/thinking_id markers switched to plain bracket format; the input-field placeholder now carries the field path and guidance that the original value is hidden and must be unarchived before reuse, preventing the model from mistaking placeholders for system instructions or copying them into disk writes as real values</li>
@@ -1382,7 +1390,7 @@ var _hmt = _hmt || [];
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-12-06T10:48:23.432Z" itemprop="dateModified">Last updated: 2026-12-06</time>
+                <time class="article-footer-updated" datetime="2026-12-07T15:00:43.170Z" itemprop="dateModified">Last updated: 2026-12-07</time>
                 
               </footer>
               

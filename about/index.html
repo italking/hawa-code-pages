@@ -46,16 +46,16 @@
   <!-- RSS -->
   <link rel="alternate" href="/atom.xml" title="Hawa Code" type="application/atom+xml">
   <!-- Open Graph -->
-  <meta name="description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.12 (2026-12-05 ~ 2026-12-06)  MessageArchiving 占位符与 id marker 全部去除 &lt;system&gt; 标签（第二轮修订）：tool_result&#x2F;input field&#x2F;thin">
+  <meta name="description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.13 (2026-12-07)  Loop 定时任务新增可选 guard 前置脚本：退出码 0 才投递 prompt，非 0&#x2F;超时&#x2F;执行异常均静默跳过并累计 skipCount，guard 并发保护防止重入；guard stdout 截断">
 <meta property="og:type" content="website">
 <meta property="og:title" content="关于">
 <meta property="og:url" content="https://www.hawacode.com/about/">
 <meta property="og:site_name" content="Hawa Code">
-<meta property="og:description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.12 (2026-12-05 ~ 2026-12-06)  MessageArchiving 占位符与 id marker 全部去除 &lt;system&gt; 标签（第二轮修订）：tool_result&#x2F;input field&#x2F;thin">
+<meta property="og:description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.13 (2026-12-07)  Loop 定时任务新增可选 guard 前置脚本：退出码 0 才投递 prompt，非 0&#x2F;超时&#x2F;执行异常均静默跳过并累计 skipCount，guard 并发保护防止重入；guard stdout 截断">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-12-06T10:46:28.584Z">
-<meta property="article:modified_time" content="2026-12-06T10:46:28.584Z">
+<meta property="article:published_time" content="2026-12-07T15:00:38.434Z">
+<meta property="article:modified_time" content="2026-12-07T15:00:38.434Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -129,6 +129,14 @@ var _hmt = _hmt || [];
 <p><strong>一个</strong>   是留给自己的底线</p>
 <h1 id="版本" class="article-heading"><a href="#版本" class="headerlink" title="版本"></a>版本<a class="article-anchor" href="#版本" aria-hidden="true"></a></h1><hr>
 <ul>
+<li><p>v2.9.13 (2026-12-07)</p>
+<ul>
+<li>Loop 定时任务新增可选 guard 前置脚本：退出码 0 才投递 prompt，非 0/超时/执行异常均静默跳过并累计 skipCount，guard 并发保护防止重入；guard stdout 截断 4000 字符后以 [Guard output] 段随 prompt 投递</li>
+<li>ShellProxy 新增 runScript 统一入口：bash 分支子 shell 包装保证显式 exit 语义正确（避免杀死持久 shell 导致挂起），PowerShell 分支独立进程天然正确</li>
+<li>CronCreate/CronList 工具与 Web 端组件同步展示 guard 预览与跳过次数，工具 prompt 补充 guard 使用指引</li>
+<li>新增 hawa-ssh 模块：独立 local MCP server 提供安全远程 SSH 能力，暴露 listHost/execute/transfer 三个工具，底层基于 ssh2 连接池；密码经 CLI 掩码输入带外管理，全程不进入对话、命令参数与日志；支持 codemode 以 codemode.ssh.* 形式调用</li>
+</ul>
+</li>
 <li><p>v2.9.12 (2026-12-05 ~ 2026-12-06)</p>
 <ul>
 <li>MessageArchiving 占位符与 id marker 全部去除 <code>&lt;system&gt;</code> 标签（第二轮修订）：tool_result/input field/thinking 三类占位符及 tool_use_id/thinking_id marker 改为纯方括号格式，input field 占位符携带字段路径与“原值已隐藏、先 unarchive 再复用”指引，防止模型误当系统指令或把占位符当真实值复制写盘</li>
@@ -1392,7 +1400,7 @@ var _hmt = _hmt || [];
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-12-06T10:46:28.584Z" itemprop="dateModified">上次更新：2026-12-06</time>
+                <time class="article-footer-updated" datetime="2026-12-07T15:00:38.434Z" itemprop="dateModified">上次更新：2026-12-07</time>
                 
               </footer>
               
