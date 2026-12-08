@@ -54,8 +54,8 @@
 <meta property="og:description" content="Run prompts on a scheduleUse &#x2F;loop and cron scheduling tools to run prompts repeatedly, poll for status, or set one-time reminders within a Hawa Code session. Scheduled tasks let Hawa Code automatical">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-03-15T14:47:38.269Z">
-<meta property="article:modified_time" content="2026-03-15T14:47:38.269Z">
+<meta property="article:published_time" content="2026-12-08T15:41:21.599Z">
+<meta property="article:modified_time" content="2026-12-08T15:41:21.599Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -121,7 +121,7 @@ var _hmt = _hmt || [];
               </header>
               <div class="article-content" itemprop="articleBody">
                 <html><head></head><body><h1 id="Run-prompts-on-a-schedule" class="article-heading"><a href="#Run-prompts-on-a-schedule" class="headerlink" title="Run prompts on a schedule"></a>Run prompts on a schedule<a class="article-anchor" href="#Run-prompts-on-a-schedule" aria-hidden="true"></a></h1><p>Use <code>/loop</code> and cron scheduling tools to run prompts repeatedly, poll for status, or set one-time reminders within a Hawa Code session.</p>
-<p>Scheduled tasks let Hawa Code automatically re-run a prompt at intervals. Use them to poll deployments, monitor PRs, check on long-running builds, or remind yourself to do something later. Tasks are session-scoped: they exist in the current Hawa Code process and disappear when you exit.</p>
+<p>Scheduled tasks let Hawa Code automatically re-run a prompt at intervals. Use them to poll deployments, monitor PRs, check on long-running builds, or remind yourself to do something later. Tasks are session-scoped: they live only in the memory of the current Hawa Code process, are never written to disk, and disappear when you exit.</p>
 <h2 id="Schedule-recurring-prompts-with-loop" class="article-heading"><a href="#Schedule-recurring-prompts-with-loop" class="headerlink" title="Schedule recurring prompts with /loop"></a>Schedule recurring prompts with /loop<a class="article-anchor" href="#Schedule-recurring-prompts-with-loop" aria-hidden="true"></a></h2><p><code>/loop</code> is the fastest way to schedule recurring prompts. Pass an optional interval and a prompt, and Hawa Code sets up a cron job that fires in the background while the session stays open.</p>
 <figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">/loop 5m check if the deployment finished and tell me what happened</span><br></pre></td></tr></tbody></table></figure>
 
@@ -156,9 +156,19 @@ var _hmt = _hmt || [];
 <figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">/loop 20m /review-pr 1234</span><br></pre></td></tr></tbody></table></figure>
 
 <p>Each time the job fires, Hawa Code runs <code>/review-pr 1234</code> as if you had typed it.</p>
-<h2 id="One-time-scheduled-tasks" class="article-heading"><a href="#One-time-scheduled-tasks" class="headerlink" title="One-time scheduled tasks"></a>One-time scheduled tasks<a class="article-anchor" href="#One-time-scheduled-tasks" aria-hidden="true"></a></h2><p>The <code>/loop</code> command is for periodic tasks. If you need to execute a task once at a specific time, use the following command:</p>
+<h2 id="One-time-scheduled-tasks" class="article-heading"><a href="#One-time-scheduled-tasks" class="headerlink" title="One-time scheduled tasks"></a>One-time scheduled tasks<a class="article-anchor" href="#One-time-scheduled-tasks" aria-hidden="true"></a></h2><p>The <code>/loop</code> command is for periodic tasks. If you need to execute a task once at a specific time (for example, “remind me at 2:30pm to check the deploy”), just ask in natural language:</p>
 <figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">Create a scheduled task to execute project deployment at 13:00 today</span><br></pre></td></tr></tbody></table></figure>
 
+<p>Hawa Code creates a one-shot task with <code>recurring: false</code>: it pins the minute, hour, day-of-month, and month fields of the cron expression to the specified time, fires once at the next match, and then deletes itself.</p>
+<h2 id="Trigger-on-demand-with-guard-scripts" class="article-heading"><a href="#Trigger-on-demand-with-guard-scripts" class="headerlink" title="Trigger on demand with guard scripts"></a>Trigger on demand with guard scripts<a class="article-anchor" href="#Trigger-on-demand-with-guard-scripts" aria-hidden="true"></a></h2><p>When creating a scheduled task, you can attach an optional <strong>guard script</strong> (a precondition check). Each time the task fires, Hawa Code runs the script first:</p>
+<ul>
+<li><strong>Exit code 0</strong>: the prompt executes as usual</li>
+<li><strong>Non-zero exit code, timeout (60s), or execution error</strong>: the firing is silently skipped and the task stays alive, waiting for the next match</li>
+</ul>
+<p>The guard script’s syntax follows the current session’s shell tool (bash or PowerShell) and runs in the project directory. Prefer read-only checks (such as querying deployment status or health checks) and avoid side effects in the script.</p>
+<p>If the guard exits 0 and prints to stdout, that output (truncated to 4000 characters) is appended to the delivered prompt as a <code>[Guard output]</code> section — print only what the agent needs to see at fire time; stderr and the output of skipped firings are discarded.</p>
+<p>Guards are ideal for frequent checks (such as health checks or deployment status polling): they let Hawa Code be woken up only when something needs attention, instead of running the prompt on every firing. Skipped firings are counted on the task, and CronList shows the skip count for each task (<code>skipped Nx</code>).</p>
+<p>A typical pattern is “poll until a condition holds, then fire exactly once”: create a one-shot task with a fast recurring cron expression and a lightweight guard — the task survives and skips while the condition is false, delivers the prompt once when it becomes true, and then deletes itself. Don’t write your own polling loop inside the guard script, and avoid guards on one-shot tasks with pinned date fields — a skipped one-shot waits for the next cron match, and a fixed date may never come again.</p>
 <h2 id="Manage-scheduled-tasks" class="article-heading"><a href="#Manage-scheduled-tasks" class="headerlink" title="Manage scheduled tasks"></a>Manage scheduled tasks<a class="article-anchor" href="#Manage-scheduled-tasks" aria-hidden="true"></a></h2><p>You can ask Hawa Code to list or cancel tasks in natural language, or use the underlying tools directly.</p>
 <p><strong>Example: List tasks</strong></p>
 <figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">What scheduled tasks do I have?</span><br></pre></td></tr></tbody></table></figure>
@@ -176,26 +186,27 @@ var _hmt = _hmt || [];
 </thead>
 <tbody><tr>
 <td align="left"><code>CronCreate</code></td>
-<td align="left">Schedule a new task. Takes a 5-field cron expression, the prompt to run, and whether to repeat or run once</td>
+<td align="left">Schedule a new task. Takes a 5-field cron expression, the prompt to run, whether to repeat or run once (<code>recurring</code>, defaults to repeating), and an optional guard precondition script</td>
 </tr>
 <tr>
 <td align="left"><code>CronList</code></td>
-<td align="left">List all scheduled tasks, including ID, schedule, and prompt</td>
+<td align="left">List all scheduled tasks, including ID, a human-readable schedule description, prompt, guard preview, and skip count</td>
 </tr>
 <tr>
 <td align="left"><code>CronDelete</code></td>
 <td align="left">Cancel a task by ID</td>
 </tr>
 </tbody></table>
-<p>Each scheduled task has an <strong>8-character ID</strong> that you can pass to <code>CronDelete</code> to cancel it. A session can hold up to <strong>50 scheduled tasks</strong> at once.</p>
-<h2 id="How-scheduled-tasks-run" class="article-heading"><a href="#How-scheduled-tasks-run" class="headerlink" title="How scheduled tasks run"></a>How scheduled tasks run<a class="article-anchor" href="#How-scheduled-tasks-run" aria-hidden="true"></a></h2><p>The scheduler checks for due tasks every second and queues them at low priority. Scheduled prompts fire between your turns, not while Hawa Code is mid-response. If a task is due while Hawa Code is busy, the prompt waits until the current turn finishes.</p>
-<p>All times are interpreted in your <strong>local timezone</strong>. For example, the cron expression <code>0 9 * * *</code> means 9 AM in the local timezone where you’re running Hawa Code, not UTC.</p>
-<h3 id="Lifecycle" class="article-heading"><a href="#Lifecycle" class="headerlink" title="Lifecycle"></a>Lifecycle<a class="article-anchor" href="#Lifecycle" aria-hidden="true"></a></h3><p>Scheduled tasks exist within the current session. If Hawa Code is closed, the scheduled tasks will also be terminated.</p>
+<p>Each scheduled task has a <strong>9-character ID</strong> starting with <code>e</code> (for example, <code>e1a2b3c4d</code>) that you can pass to <code>CronDelete</code> to cancel it.</p>
+<h2 id="How-scheduled-tasks-run" class="article-heading"><a href="#How-scheduled-tasks-run" class="headerlink" title="How scheduled tasks run"></a>How scheduled tasks run<a class="article-anchor" href="#How-scheduled-tasks-run" aria-hidden="true"></a></h2><p>The scheduler fires tasks precisely according to their cron expressions. All times are interpreted in your <strong>local timezone</strong>. For example, the cron expression <code>0 9 * * *</code> means 9 AM in the local timezone where you’re running Hawa Code, not UTC.</p>
+<p>Scheduled prompts are only processed while Hawa Code is idle. <strong>If a task comes due while Hawa Code is mid-response, that firing is dropped</strong> (with a warning in the logs) instead of being queued — recurring tasks simply wait for the next cron match. As a result, high-frequency tasks may skip some firings in a busy session.</p>
+<h3 id="Avoid-the-top-and-bottom-of-the-hour" class="article-heading"><a href="#Avoid-the-top-and-bottom-of-the-hour" class="headerlink" title="Avoid the top and bottom of the hour"></a>Avoid the top and bottom of the hour<a class="article-anchor" href="#Avoid-the-top-and-bottom-of-the-hour" aria-hidden="true"></a></h3><p>To reduce the burst of requests at clock boundaries, for imprecise requests like “every morning around 9” or “hourly”, Hawa Code picks minutes other than :00 and :30 (such as <code>57 8 * * *</code> or <code>7 * * * *</code>). It only uses :00 or :30 when you ask for an exact time like “9am sharp”.</p>
+<h3 id="Lifecycle" class="article-heading"><a href="#Lifecycle" class="headerlink" title="Lifecycle"></a>Lifecycle<a class="article-anchor" href="#Lifecycle" aria-hidden="true"></a></h3><p>Scheduled tasks live within the current session and are never written to disk. If Hawa Code is closed, the scheduled tasks are terminated. Task firing is coordinated through the <code>.hcode/scheduled_tasks.lock</code> file lock in the project directory to prevent the same task from executing twice.</p>
 <h3 id="Three-day-expiry" class="article-heading"><a href="#Three-day-expiry" class="headerlink" title="Three-day expiry"></a>Three-day expiry<a class="article-anchor" href="#Three-day-expiry" aria-hidden="true"></a></h3><p>Repeating tasks <strong>automatically expire after 3 days</strong>. The task fires one last time and then deletes itself. This limits how long forgotten loops can run.</p>
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-03-15T14:47:38.269Z" itemprop="dateModified">Last updated: 2026-03-15</time>
+                <time class="article-footer-updated" datetime="2026-12-08T15:41:21.599Z" itemprop="dateModified">Last updated: 2026-12-08</time>
                 <a href="tasks.html" class="article-footer-prev" title="Tasks"><i class="fa fa-chevron-left"></i><span>Prev</span></a><a href="plan.html" class="article-footer-next" title="Plan"><span>Next</span><i class="fa fa-chevron-right"></i></a>
               </footer>
               
@@ -204,7 +215,7 @@ var _hmt = _hmt || [];
           <aside id="article-toc" role="navigation">
             <div id="article-toc-inner">
               <strong class="sidebar-title">Contents</strong>
-              <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Run-prompts-on-a-schedule"><span class="toc-text">Run prompts on a schedule</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Schedule-recurring-prompts-with-loop"><span class="toc-text">Schedule recurring prompts with &#x2F;loop</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Interval-configuration"><span class="toc-text">Interval configuration</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Loop-over-other-commands"><span class="toc-text">Loop over other commands</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#One-time-scheduled-tasks"><span class="toc-text">One-time scheduled tasks</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Manage-scheduled-tasks"><span class="toc-text">Manage scheduled tasks</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Tools"><span class="toc-text">Tools</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#How-scheduled-tasks-run"><span class="toc-text">How scheduled tasks run</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Lifecycle"><span class="toc-text">Lifecycle</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Three-day-expiry"><span class="toc-text">Three-day expiry</span></a></li></ol></li></ol></li></ol>
+              <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Run-prompts-on-a-schedule"><span class="toc-text">Run prompts on a schedule</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Schedule-recurring-prompts-with-loop"><span class="toc-text">Schedule recurring prompts with &#x2F;loop</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Interval-configuration"><span class="toc-text">Interval configuration</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Loop-over-other-commands"><span class="toc-text">Loop over other commands</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#One-time-scheduled-tasks"><span class="toc-text">One-time scheduled tasks</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Trigger-on-demand-with-guard-scripts"><span class="toc-text">Trigger on demand with guard scripts</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Manage-scheduled-tasks"><span class="toc-text">Manage scheduled tasks</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Tools"><span class="toc-text">Tools</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#How-scheduled-tasks-run"><span class="toc-text">How scheduled tasks run</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Avoid-the-top-and-bottom-of-the-hour"><span class="toc-text">Avoid the top and bottom of the hour</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Lifecycle"><span class="toc-text">Lifecycle</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Three-day-expiry"><span class="toc-text">Three-day expiry</span></a></li></ol></li></ol></li></ol>
               <a href="#" id="article-toc-top">Back to Top</a>
             </div>
           </aside>

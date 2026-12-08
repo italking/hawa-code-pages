@@ -46,16 +46,16 @@
   <!-- RSS -->
   <link rel="alternate" href="/atom.xml" title="Hawa Code" type="application/atom+xml">
   <!-- Open Graph -->
-  <meta name="description" content="按计划执行提示词使用 &#x2F;loop 和 cron 调度工具在 Hawa Code 会话中定时运行提示词、轮询状态或设置一次性提醒。 定时任务让 Hawa Code 自动按间隔重新运行提示词。使用它们来轮询部署、监控 PR、检查长时间运行的构建，或提醒自己稍后做某事。任务是会话范围的：它们存在于当前的 Hawa Code 进程中，退出后就会消失。 使用 &#x2F;loop 定时执行提示词&#x2F;loop">
+  <meta name="description" content="按计划执行提示词使用 &#x2F;loop 和 cron 调度工具在 Hawa Code 会话中定时运行提示词、轮询状态或设置一次性提醒。 定时任务让 Hawa Code 自动按间隔重新运行提示词。使用它们来轮询部署、监控 PR、检查长时间运行的构建，或提醒自己稍后做某事。任务是会话范围的：它们只保存在当前 Hawa Code 进程的内存中，不会写入磁盘，退出后就会消失。 使用 &#x2F;loop 定时执">
 <meta property="og:type" content="website">
 <meta property="og:title" content="定时任务">
 <meta property="og:url" content="https://www.hawacode.com/docs/scheduled">
 <meta property="og:site_name" content="Hawa Code">
-<meta property="og:description" content="按计划执行提示词使用 &#x2F;loop 和 cron 调度工具在 Hawa Code 会话中定时运行提示词、轮询状态或设置一次性提醒。 定时任务让 Hawa Code 自动按间隔重新运行提示词。使用它们来轮询部署、监控 PR、检查长时间运行的构建，或提醒自己稍后做某事。任务是会话范围的：它们存在于当前的 Hawa Code 进程中，退出后就会消失。 使用 &#x2F;loop 定时执行提示词&#x2F;loop">
+<meta property="og:description" content="按计划执行提示词使用 &#x2F;loop 和 cron 调度工具在 Hawa Code 会话中定时运行提示词、轮询状态或设置一次性提醒。 定时任务让 Hawa Code 自动按间隔重新运行提示词。使用它们来轮询部署、监控 PR、检查长时间运行的构建，或提醒自己稍后做某事。任务是会话范围的：它们只保存在当前 Hawa Code 进程的内存中，不会写入磁盘，退出后就会消失。 使用 &#x2F;loop 定时执">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-03-15T14:47:38.268Z">
-<meta property="article:modified_time" content="2026-03-15T14:47:38.268Z">
+<meta property="article:published_time" content="2026-12-08T15:41:08.577Z">
+<meta property="article:modified_time" content="2026-12-08T15:41:08.577Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -121,7 +121,7 @@ var _hmt = _hmt || [];
               </header>
               <div class="article-content" itemprop="articleBody">
                 <html><head></head><body><h1 id="按计划执行提示词" class="article-heading"><a href="#按计划执行提示词" class="headerlink" title="按计划执行提示词"></a>按计划执行提示词<a class="article-anchor" href="#按计划执行提示词" aria-hidden="true"></a></h1><p>使用 <code>/loop</code> 和 cron 调度工具在 Hawa Code 会话中定时运行提示词、轮询状态或设置一次性提醒。</p>
-<p>定时任务让 Hawa Code 自动按间隔重新运行提示词。使用它们来轮询部署、监控 PR、检查长时间运行的构建，或提醒自己稍后做某事。任务是会话范围的：它们存在于当前的 Hawa Code 进程中，退出后就会消失。</p>
+<p>定时任务让 Hawa Code 自动按间隔重新运行提示词。使用它们来轮询部署、监控 PR、检查长时间运行的构建，或提醒自己稍后做某事。任务是会话范围的：它们只保存在当前 Hawa Code 进程的内存中，不会写入磁盘，退出后就会消失。</p>
 <h2 id="使用-loop-定时执行提示词" class="article-heading"><a href="#使用-loop-定时执行提示词" class="headerlink" title="使用 /loop 定时执行提示词"></a>使用 /loop 定时执行提示词<a class="article-anchor" href="#使用-loop-定时执行提示词" aria-hidden="true"></a></h2><p><code>/loop</code> 是安排重复提示词的最快方式。传入可选的间隔和提示词，Hawa Code 就会设置一个 cron 作业，在会话保持打开时在后台触发。</p>
 <figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">/loop 5m 检查部署是否完成并告诉我发生了什么</span><br></pre></td></tr></tbody></table></figure>
 
@@ -156,10 +156,19 @@ var _hmt = _hmt || [];
 <figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">/loop 20m /review-pr 1234</span><br></pre></td></tr></tbody></table></figure>
 
 <p>每次作业触发时，Hawa Code 都会运行 <code>/review-pr 1234</code>，就像你输入它一样。</p>
-<h2 id="单次定时执行任务" class="article-heading"><a href="#单次定时执行任务" class="headerlink" title="单次定时执行任务"></a>单次定时执行任务<a class="article-anchor" href="#单次定时执行任务" aria-hidden="true"></a></h2><p>/loop 命令是周期性执行任务，如果需要在指定的时间单次执行一次任务，可以按照如下指令操作</p>
+<h2 id="单次定时执行任务" class="article-heading"><a href="#单次定时执行任务" class="headerlink" title="单次定时执行任务"></a>单次定时执行任务<a class="article-anchor" href="#单次定时执行任务" aria-hidden="true"></a></h2><p><code>/loop</code> 命令是周期性执行任务。如果需要在指定时间单次执行一次任务（例如“下午 2:30 提醒我检查部署”），直接用自然语言说明即可：</p>
 <figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">创建定时任务、今天 13:00 执行项目发布</span><br></pre></td></tr></tbody></table></figure>
 
-
+<p>Hawa Code 会以 <code>recurring: false</code> 创建一次性任务：把 cron 表达式的分钟、小时、日、月字段固定到指定时间，在下一个匹配时间触发一次后自动删除。</p>
+<h2 id="使用-Guard-脚本按需触发" class="article-heading"><a href="#使用-Guard-脚本按需触发" class="headerlink" title="使用 Guard 脚本按需触发"></a>使用 Guard 脚本按需触发<a class="article-anchor" href="#使用-Guard-脚本按需触发" aria-hidden="true"></a></h2><p>创建定时任务时可以附带一个 <strong>guard 脚本</strong>（前置条件检查）。每次到达触发时间时，Hawa Code 先运行该脚本：</p>
+<ul>
+<li><strong>退出码为 0</strong>：正常执行提示词</li>
+<li><strong>退出码非 0、执行超时（60 秒）或执行出错</strong>：静默跳过本次触发，任务保留并等待下一次匹配</li>
+</ul>
+<p>Guard 脚本的语法跟随当前会话的 shell 工具（bash 或 PowerShell），在项目目录下运行。请优先使用只读检查（如查询部署状态、健康检查），避免在脚本中产生副作用。</p>
+<p>如果 guard 退出码为 0 且向 stdout 输出了内容，这些内容（截断至 4000 字符）会以 <code>[Guard output]</code> 段附加在提示词后面一起投递——只打印 agent 在触发时需要看到的信息；stderr 以及被跳过触发的输出会被丢弃。</p>
+<p>Guard 适合高频检查场景（如健康检查、部署状态轮询）：让 Hawa Code 只在需要关注时才被唤醒，而不是每次触发都运行提示词。被跳过的触发次数会记录在任务上，通过 CronList 可以查看每个任务的跳过次数（<code>skipped Nx</code>）。</p>
+<p>一个典型用法是“轮询直到条件满足，然后恰好执行一次”：创建一个 cron 间隔较短的一次性任务并附上轻量 guard——条件不满足时任务一直存活并跳过，条件满足时投递一次提示词，然后任务自动删除。注意不要在 guard 脚本内部自己写轮询循环；也不要给固定了日期字段的一次性任务加 guard——被跳过的一次性任务要等下一个 cron 匹配，而固定的日期可能永远不会再来。</p>
 <h2 id="管理定时任务" class="article-heading"><a href="#管理定时任务" class="headerlink" title="管理定时任务"></a>管理定时任务<a class="article-anchor" href="#管理定时任务" aria-hidden="true"></a></h2><p>你可以用自然语言让 Hawa Code 列出或取消任务，或者直接使用底层工具。</p>
 <p><strong>示例：查看任务列表</strong></p>
 <figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">我有哪些定时任务？</span><br></pre></td></tr></tbody></table></figure>
@@ -177,26 +186,27 @@ var _hmt = _hmt || [];
 </thead>
 <tbody><tr>
 <td align="left"><code>CronCreate</code></td>
-<td align="left">安排新任务。接受 5 字段的 cron 表达式、要运行的提示词，以及是否重复执行或仅执行一次</td>
+<td align="left">安排新任务。接受 5 字段的 cron 表达式、要运行的提示词、是否重复执行（<code>recurring</code>，默认重复），以及可选的 guard 前置检查脚本</td>
 </tr>
 <tr>
 <td align="left"><code>CronList</code></td>
-<td align="left">列出所有定时任务，包括 ID、计划和提示词</td>
+<td align="left">列出所有定时任务，包括 ID、可读的计划描述、提示词、guard 预览和跳过次数</td>
 </tr>
 <tr>
 <td align="left"><code>CronDelete</code></td>
 <td align="left">通过 ID 取消任务</td>
 </tr>
 </tbody></table>
-<p>每个定时任务都有一个 <strong>8 字符的 ID</strong>，可以传递给 <code>CronDelete</code> 进行取消。一个会话最多可同时持有 <strong>50 个定时任务</strong>。</p>
-<h2 id="定时任务的运行方式" class="article-heading"><a href="#定时任务的运行方式" class="headerlink" title="定时任务的运行方式"></a>定时任务的运行方式<a class="article-anchor" href="#定时任务的运行方式" aria-hidden="true"></a></h2><p>调度器每秒检查一次到期任务，并以低优先级将它们加入队列。定时提示词在你的回合之间触发，而不是在 Hawa Code 正在响应时触发。如果任务到期时 Hawa Code 正忙，提示词会等到当前回合结束后才执行。</p>
-<p>所有时间都按你的<strong>本地时区</strong>解释。例如，cron 表达式 <code>0 9 * * *</code> 表示你运行 Hawa Code 的当地时间的上午 9 点，而不是 UTC。</p>
-<h3 id="生命周期" class="article-heading"><a href="#生命周期" class="headerlink" title="生命周期"></a>生命周期<a class="article-anchor" href="#生命周期" aria-hidden="true"></a></h3><p>定时任务是存在当前会话中的，如果 hawa code 被关闭，定时任务也会被中止</p>
+<p>每个定时任务都有一个以 <code>e</code> 开头的 <strong>9 位 ID</strong>（如 <code>e1a2b3c4d</code>），可以传递给 <code>CronDelete</code> 进行取消。</p>
+<h2 id="定时任务的运行方式" class="article-heading"><a href="#定时任务的运行方式" class="headerlink" title="定时任务的运行方式"></a>定时任务的运行方式<a class="article-anchor" href="#定时任务的运行方式" aria-hidden="true"></a></h2><p>调度器按照 cron 表达式精确触发任务。所有时间都按你的<strong>本地时区</strong>解释。例如，cron 表达式 <code>0 9 * * *</code> 表示你运行 Hawa Code 的当地时间的上午 9 点，而不是 UTC。</p>
+<p>定时提示词在 Hawa Code 空闲时才会被处理。<strong>如果任务到期时 Hawa Code 正在响应，该次触发会被直接丢弃</strong>（并在日志中记录警告），而不会排队等待——循环任务会继续等待下一次 cron 匹配。因此高频任务在繁忙的会话中可能跳过部分触发。</p>
+<h3 id="避开整点和半点" class="article-heading"><a href="#避开整点和半点" class="headerlink" title="避开整点和半点"></a>避开整点和半点<a class="article-anchor" href="#避开整点和半点" aria-hidden="true"></a></h3><p>为减轻整点时刻的集中请求压力，对于“每天早上 9 点左右”“每小时”这类不精确的需求，Hawa Code 会选择非 0、非 30 的分钟（如 <code>57 8 * * *</code> 或 <code>7 * * * *</code>）。只有当你明确要求“9:00 整”这类精确时间时，才会使用 :00 或 :30。</p>
+<h3 id="生命周期" class="article-heading"><a href="#生命周期" class="headerlink" title="生命周期"></a>生命周期<a class="article-anchor" href="#生命周期" aria-hidden="true"></a></h3><p>定时任务保存在当前会话中，不会写入磁盘。如果 Hawa Code 被关闭，定时任务也会被中止。任务触发时通过项目目录下的 <code>.hcode/scheduled_tasks.lock</code> 文件锁协调，防止同一任务被重复执行。</p>
 <h3 id="三天过期" class="article-heading"><a href="#三天过期" class="headerlink" title="三天过期"></a>三天过期<a class="article-anchor" href="#三天过期" aria-hidden="true"></a></h3><p>重复任务在创建后 <strong>3 天自动过期</strong>。任务会最后一次触发，然后自动删除。这限制了被遗忘的循环任务可以运行的时间。</p>
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-03-15T14:47:38.268Z" itemprop="dateModified">上次更新：2026-03-15</time>
+                <time class="article-footer-updated" datetime="2026-12-08T15:41:08.577Z" itemprop="dateModified">上次更新：2026-12-08</time>
                 <a href="tasks.html" class="article-footer-prev" title="Tasks"><i class="fa fa-chevron-left"></i><span>上一页</span></a><a href="plan.html" class="article-footer-next" title="Plan"><span>下一页</span><i class="fa fa-chevron-right"></i></a>
               </footer>
               
@@ -205,7 +215,7 @@ var _hmt = _hmt || [];
           <aside id="article-toc" role="navigation">
             <div id="article-toc-inner">
               <strong class="sidebar-title">目录</strong>
-              <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8C%89%E8%AE%A1%E5%88%92%E6%89%A7%E8%A1%8C%E6%8F%90%E7%A4%BA%E8%AF%8D"><span class="toc-text">按计划执行提示词</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-loop-%E5%AE%9A%E6%97%B6%E6%89%A7%E8%A1%8C%E6%8F%90%E7%A4%BA%E8%AF%8D"><span class="toc-text">使用 &#x2F;loop 定时执行提示词</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%B6%E9%97%B4%E9%97%B4%E9%9A%94%E9%85%8D%E7%BD%AE"><span class="toc-text">时间间隔配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BE%AA%E7%8E%AF%E6%89%A7%E8%A1%8C%E5%85%B6%E4%BB%96%E5%91%BD%E4%BB%A4"><span class="toc-text">循环执行其他命令</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%95%E6%AC%A1%E5%AE%9A%E6%97%B6%E6%89%A7%E8%A1%8C%E4%BB%BB%E5%8A%A1"><span class="toc-text">单次定时执行任务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%A1%E7%90%86%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1"><span class="toc-text">管理定时任务</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B7%A5%E5%85%B7"><span class="toc-text">工具</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%E7%9A%84%E8%BF%90%E8%A1%8C%E6%96%B9%E5%BC%8F"><span class="toc-text">定时任务的运行方式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-text">生命周期</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%89%E5%A4%A9%E8%BF%87%E6%9C%9F"><span class="toc-text">三天过期</span></a></li></ol></li></ol></li></ol>
+              <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8C%89%E8%AE%A1%E5%88%92%E6%89%A7%E8%A1%8C%E6%8F%90%E7%A4%BA%E8%AF%8D"><span class="toc-text">按计划执行提示词</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-loop-%E5%AE%9A%E6%97%B6%E6%89%A7%E8%A1%8C%E6%8F%90%E7%A4%BA%E8%AF%8D"><span class="toc-text">使用 &#x2F;loop 定时执行提示词</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%B6%E9%97%B4%E9%97%B4%E9%9A%94%E9%85%8D%E7%BD%AE"><span class="toc-text">时间间隔配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BE%AA%E7%8E%AF%E6%89%A7%E8%A1%8C%E5%85%B6%E4%BB%96%E5%91%BD%E4%BB%A4"><span class="toc-text">循环执行其他命令</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%95%E6%AC%A1%E5%AE%9A%E6%97%B6%E6%89%A7%E8%A1%8C%E4%BB%BB%E5%8A%A1"><span class="toc-text">单次定时执行任务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-Guard-%E8%84%9A%E6%9C%AC%E6%8C%89%E9%9C%80%E8%A7%A6%E5%8F%91"><span class="toc-text">使用 Guard 脚本按需触发</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%A1%E7%90%86%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1"><span class="toc-text">管理定时任务</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B7%A5%E5%85%B7"><span class="toc-text">工具</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%E7%9A%84%E8%BF%90%E8%A1%8C%E6%96%B9%E5%BC%8F"><span class="toc-text">定时任务的运行方式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%81%BF%E5%BC%80%E6%95%B4%E7%82%B9%E5%92%8C%E5%8D%8A%E7%82%B9"><span class="toc-text">避开整点和半点</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-text">生命周期</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%89%E5%A4%A9%E8%BF%87%E6%9C%9F"><span class="toc-text">三天过期</span></a></li></ol></li></ol></li></ol>
               <a href="#" id="article-toc-top">回到顶部</a>
             </div>
           </aside>
