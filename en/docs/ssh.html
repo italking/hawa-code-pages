@@ -54,8 +54,8 @@
 <meta property="og:description" content="hawa-ssh is Hawa Code’s secure remote SSH MCP server (@dahawa&#x2F;hawa-ssh): it lets the Agent run remote commands and transfer files directly in conversation, while passwords never enter the chat, comman">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-12-07T14:50:55.394Z">
-<meta property="article:modified_time" content="2026-12-07T14:50:55.394Z">
+<meta property="article:published_time" content="2026-12-08T14:06:04.704Z">
+<meta property="article:modified_time" content="2026-12-08T14:06:04.704Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -128,14 +128,49 @@ var _hmt = _hmt || [];
 
 <p>Remote connections are pooled and reused via an ssh2 connection pool (concurrency de-duplication, on-demand reconnect after drops, idle recycling after 10 minutes): authenticate once, use many times — no re-login per command.</p>
 <hr>
-<h2 id="Installation" class="article-heading"><a href="#Installation" class="headerlink" title="Installation"></a>Installation<a class="article-anchor" href="#Installation" aria-hidden="true"></a></h2><p>Add it to <code>.mcp.json</code> (project level) or your user-level MCP configuration:</p>
+<h2 id="Installation-and-Setup" class="article-heading"><a href="#Installation-and-Setup" class="headerlink" title="Installation and Setup"></a>Installation and Setup<a class="article-anchor" href="#Installation-and-Setup" aria-hidden="true"></a></h2><h3 id="Option-1-npx-no-install" class="article-heading"><a href="#Option-1-npx-no-install" class="headerlink" title="Option 1: npx (no install)"></a>Option 1: npx (no install)<a class="article-anchor" href="#Option-1-npx-no-install" aria-hidden="true"></a></h3><p>On macOS / Linux, add it to <code>.mcp.json</code> (project level) or your user-level MCP configuration:</p>
 <figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"ssh"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"npx"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-ssh"</span><span class="punctuation">]</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
+<p><strong>On Windows you must wrap it with <code>cmd /c</code></strong> (see the note at the end of this section):</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"ssh"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"cmd"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"/c"</span><span class="punctuation">,</span> <span class="string">"npx"</span><span class="punctuation">,</span> <span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-ssh"</span><span class="punctuation">]</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="Option-2-Global-install-faster-startup-recommended" class="article-heading"><a href="#Option-2-Global-install-faster-startup-recommended" class="headerlink" title="Option 2: Global install (faster startup, recommended)"></a>Option 2: Global install (faster startup, recommended)<a class="article-anchor" href="#Option-2-Global-install-faster-startup-recommended" aria-hidden="true"></a></h3><p>With npx, every cold start downloads and resolves the package over the network, so the MCP server starts slowly and the first connection easily times out. After a one-time global install, it runs directly:</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">npm install -g @dahawa/hawa-ssh</span><br></pre></td></tr></tbody></table></figure>
+
+<p>macOS / Linux:</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"ssh"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"hawa-ssh"</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>Windows:</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"ssh"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"cmd"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"/c"</span><span class="punctuation">,</span> <span class="string">"hawa-ssh"</span><span class="punctuation">]</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<blockquote>
+<p><strong>Why does Windows need <code>cmd /c</code>?</strong><br>Hawa Code launches MCP server processes directly via Node <code>spawn</code>, without going through a shell. On Windows, <code>npx</code> and <code>hawa-ssh</code> are <code>.cmd</code> batch shims generated by npm, which <code>spawn</code> cannot execute directly (it fails with ENOENT — the server fails to start and no ssh tools appear in the tool list). Wrapping with <code>cmd /c</code> lets cmd interpret the shim. On macOS / Linux the global bin is an executable script, so this problem does not exist.</p>
+</blockquote>
 <p>After restarting Hawa Code, the tools appear as <code>mcp__ssh__listHost</code> / <code>mcp__ssh__execute</code> / <code>mcp__ssh__transfer</code>; under <a href="code-mode.html">CodeMode</a> they map to the <code>codemode.ssh.*</code> provider.</p>
 <hr>
-<h2 id="Configuring-Hosts-and-Passwords-CLI" class="article-heading"><a href="#Configuring-Hosts-and-Passwords-CLI" class="headerlink" title="Configuring Hosts and Passwords (CLI)"></a>Configuring Hosts and Passwords (CLI)<a class="article-anchor" href="#Configuring-Hosts-and-Passwords-CLI" aria-hidden="true"></a></h2><p>Host and password management is a standalone CLI flow, run in any terminal and unrelated to the Agent conversation:</p>
-<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">hawa-ssh add myhost      <span class="comment"># Interactively enter hostname / port / username</span></span><br><span class="line">hawa-ssh auth myhost     <span class="comment"># Enter the password with masked input (shown as *), written to the credential file</span></span><br><span class="line">hawa-ssh list            <span class="comment"># List hosts and credential status (never prints passwords)</span></span><br><span class="line">hawa-ssh <span class="built_in">logout</span> myhost   <span class="comment"># Remove the credential for this host</span></span><br><span class="line">hawa-ssh remove myhost   <span class="comment"># Remove the host configuration and its credential</span></span><br></pre></td></tr></tbody></table></figure>
+<h2 id="Configuring-Hosts-and-Credentials-CLI" class="article-heading"><a href="#Configuring-Hosts-and-Credentials-CLI" class="headerlink" title="Configuring Hosts and Credentials (CLI)"></a>Configuring Hosts and Credentials (CLI)<a class="article-anchor" href="#Configuring-Hosts-and-Credentials-CLI" aria-hidden="true"></a></h2><p>Host and credential management is a standalone CLI flow, run in any terminal and unrelated to the Agent conversation. CLI commands require <code>hawa-ssh</code> to be on your PATH, so install it globally first (<code>npm install -g @dahawa/hawa-ssh</code>); without a global install you can use <code>npx -y @dahawa/hawa-ssh &lt;command&gt;</code> instead:</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">hawa-ssh add myhost      <span class="comment"># Interactively enter hostname / port / username / private key path (leave empty for password login)</span></span><br><span class="line">hawa-ssh auth myhost     <span class="comment"># Password hosts: enter the password with masked input; key hosts: enter the key passphrase (press Enter directly for an unencrypted key)</span></span><br><span class="line">hawa-ssh list            <span class="comment"># List hosts, auth methods, and credential status (never prints passwords/passphrases)</span></span><br><span class="line">hawa-ssh <span class="built_in">logout</span> myhost   <span class="comment"># Remove the credential for this host</span></span><br><span class="line">hawa-ssh remove myhost   <span class="comment"># Remove the host configuration and its credential</span></span><br></pre></td></tr></tbody></table></figure>
 
+<p>Two authentication methods are supported:</p>
+<table>
+<thead>
+<tr>
+<th>Auth method</th>
+<th>Configuration</th>
+<th>Secret storage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Password login</td>
+<td>Leave the private key path empty during <code>add</code></td>
+<td>Password written to <code>credentials.json</code> (empty password allowed)</td>
+</tr>
+<tr>
+<td>Private key login</td>
+<td>Provide a private key path during <code>add</code> (supports <code>~/</code> prefix); the key file itself never enters the config file</td>
+<td>Key passphrase written to <code>credentials.json</code>; only needed for encrypted keys</td>
+</tr>
+</tbody></table>
 <h3 id="Configuration-Files" class="article-heading"><a href="#Configuration-Files" class="headerlink" title="Configuration Files"></a>Configuration Files<a class="article-anchor" href="#Configuration-Files" aria-hidden="true"></a></h3><p>The config directory defaults to <code>~/.hawa-ssh/</code> (overridable via the <code>HAWA_SSH_CONFIG_DIR</code> environment variable, used for test isolation):</p>
 <table>
 <thead>
@@ -152,12 +187,69 @@ var _hmt = _hmt || [];
 </tr>
 <tr>
 <td><code>credentials.json</code></td>
-<td>Login passwords for each host</td>
+<td>Login passwords and private key passphrases for each host</td>
 <td>0600</td>
 </tr>
 </tbody></table>
+<h3 id="Configuration-File-Format" class="article-heading"><a href="#Configuration-File-Format" class="headerlink" title="Configuration File Format"></a>Configuration File Format<a class="article-anchor" href="#Configuration-File-Format" aria-hidden="true"></a></h3><p><code>hosts.json</code> — the keys of the top-level <code>hosts</code> object are the host aliases; <code>createdAt</code> is generated automatically by the CLI (ISO 8601):</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"hosts"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"myhost"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"hostname"</span><span class="punctuation">:</span> <span class="string">"192.168.1.10"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"port"</span><span class="punctuation">:</span> <span class="number">22</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"username"</span><span class="punctuation">:</span> <span class="string">"root"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"privateKeyPath"</span><span class="punctuation">:</span> <span class="string">"~/.ssh/id_ed25519"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"createdAt"</span><span class="punctuation">:</span> <span class="string">"2026-01-01T08:00:00.000Z"</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p><code>credentials.json</code> — the keys of the top-level <code>credentials</code> object correspond one-to-one with the aliases in <code>hosts.json</code>; <code>updatedAt</code> is generated automatically by the CLI:</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"credentials"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"myhost"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"password"</span><span class="punctuation">:</span> <span class="string">"your-password"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"passphrase"</span><span class="punctuation">:</span> <span class="string">"your-key-passphrase"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"updatedAt"</span><span class="punctuation">:</span> <span class="string">"2026-01-01T08:00:00.000Z"</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>Field reference:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>alias</code> (object key)</td>
+<td>string</td>
+<td>Host alias — this is what the <code>alias</code> parameter of <code>execute</code> / <code>transfer</code> refers to</td>
+</tr>
+<tr>
+<td><code>hostname</code></td>
+<td>string</td>
+<td>Hostname or IP address</td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td>number</td>
+<td>SSH port, usually 22</td>
+</tr>
+<tr>
+<td><code>username</code></td>
+<td>string</td>
+<td>Login username</td>
+</tr>
+<tr>
+<td><code>privateKeyPath</code></td>
+<td>string</td>
+<td>Optional. Path to the private key file (supports the <code>~/</code> prefix); when set, key-based login is used, otherwise password login. The key file’s contents never enter the config file</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>string</td>
+<td>Login password (password login only; empty string allowed)</td>
+</tr>
+<tr>
+<td><code>passphrase</code></td>
+<td>string</td>
+<td>Private key passphrase (only for key login with an encrypted key; empty string allowed)</td>
+</tr>
+<tr>
+<td><code>createdAt</code> / <code>updatedAt</code></td>
+<td>string</td>
+<td>ISO 8601 timestamps, generated automatically when the CLI writes the files; may be omitted when editing by hand</td>
+</tr>
+</tbody></table>
+<p>Both files are plain JSON and can be edited by hand (keep the 0600 permissions). If a file is missing or its JSON is corrupted, it is treated as an empty configuration and the corresponding hosts report <code>Unknown alias</code>. For day-to-day management, prefer the CLI to avoid breaking the format by accident.</p>
 <blockquote>
-<p>Note: passwords are stored in plaintext with 0600 permissions (same model as <code>~/.netrc</code>). This guarantees passwords never enter the conversation or logs; encrypted-at-rest storage (system keychain) is planned for a later phase.</p>
+<p>Note: passwords and key passphrases are stored in plaintext with 0600 permissions (same model as <code>~/.netrc</code>). This guarantees secrets never enter the conversation or logs; encrypted-at-rest storage (system keychain) is planned for a later phase.</p>
 </blockquote>
 <hr>
 <h2 id="MCP-Tools" class="article-heading"><a href="#MCP-Tools" class="headerlink" title="MCP Tools"></a>MCP Tools<a class="article-anchor" href="#MCP-Tools" aria-hidden="true"></a></h2><table>
@@ -232,11 +324,19 @@ var _hmt = _hmt || [];
 <td>Tools not showing up</td>
 <td>Verify the <code>.mcp.json</code> configuration and restart Hawa Code; run <code>hawa-ssh list</code> in a terminal to confirm the CLI works</td>
 </tr>
+<tr>
+<td>Server fails to start / tools missing on Windows (spawn ENOENT)</td>
+<td><code>npx</code> and <code>hawa-ssh</code> are <code>.cmd</code> shims on Windows and cannot be spawned directly; set <code>command</code> to <code>cmd</code> and prepend <code>/c</code> to <code>args</code> — see “Installation and Setup”</td>
+</tr>
+<tr>
+<td>First connection times out with the npx setup</td>
+<td>npx cold starts download the package over the network; switch to “Option 2: Global install”, or increase <code>timeout</code> (milliseconds) in the configuration</td>
+</tr>
 </tbody></table>
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-12-07T14:50:55.394Z" itemprop="dateModified">Last updated: 2026-12-07</time>
+                <time class="article-footer-updated" datetime="2026-12-08T14:06:04.704Z" itemprop="dateModified">Last updated: 2026-12-08</time>
                 <a href="amessage.html" class="article-footer-prev" title="AMessage"><i class="fa fa-chevron-left"></i><span>Prev</span></a>
               </footer>
               
@@ -245,7 +345,7 @@ var _hmt = _hmt || [];
           <aside id="article-toc" role="navigation">
             <div id="article-toc-inner">
               <strong class="sidebar-title">Contents</strong>
-              <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Why-hawa-ssh"><span class="toc-text">Why hawa-ssh</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Installation"><span class="toc-text">Installation</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Configuring-Hosts-and-Passwords-CLI"><span class="toc-text">Configuring Hosts and Passwords (CLI)</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Configuration-Files"><span class="toc-text">Configuration Files</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MCP-Tools"><span class="toc-text">MCP Tools</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Usage-Examples"><span class="toc-text">Usage Examples</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Security-Model"><span class="toc-text">Security Model</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Troubleshooting"><span class="toc-text">Troubleshooting</span></a></li></ol>
+              <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Why-hawa-ssh"><span class="toc-text">Why hawa-ssh</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Installation-and-Setup"><span class="toc-text">Installation and Setup</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Option-1-npx-no-install"><span class="toc-text">Option 1: npx (no install)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Option-2-Global-install-faster-startup-recommended"><span class="toc-text">Option 2: Global install (faster startup, recommended)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Configuring-Hosts-and-Credentials-CLI"><span class="toc-text">Configuring Hosts and Credentials (CLI)</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Configuration-Files"><span class="toc-text">Configuration Files</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Configuration-File-Format"><span class="toc-text">Configuration File Format</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MCP-Tools"><span class="toc-text">MCP Tools</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Usage-Examples"><span class="toc-text">Usage Examples</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Security-Model"><span class="toc-text">Security Model</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Troubleshooting"><span class="toc-text">Troubleshooting</span></a></li></ol>
               <a href="#" id="article-toc-top">Back to Top</a>
             </div>
           </aside>
