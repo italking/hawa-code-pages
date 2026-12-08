@@ -54,8 +54,8 @@
 <meta property="og:description" content="自动记忆自动记忆让 Hawa Code 跨对话记住关于你和项目的重要信息。开启后，Hawa Code 会在对话过程中自动提炼值得长期保留的内容并保存下来，在后续对话中自动运用这些记忆，越用越懂你。 自动记忆能记住什么记忆只保存无法从当前项目代码中推导出的上下文，分为四种类型：    类型 内容 示例    用户信息（user） 你的角色、目标、职责和知识背景 “我是数据科学家，正在排查日志问题”“">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-12-08T15:48:11.058Z">
-<meta property="article:modified_time" content="2026-12-08T15:48:11.058Z">
+<meta property="article:published_time" content="2026-12-08T15:53:18.733Z">
+<meta property="article:modified_time" content="2026-12-08T15:53:18.733Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -164,10 +164,12 @@ var _hmt = _hmt || [];
 
 <p>目录中每个主题一个记忆文件（如 <code>user_role.md</code>、<code>feedback_testing.md</code>），<code>MEMORY.md</code> 是所有记忆的索引。你也可以直接编辑或删除这些文件来修正记忆；更简单的做法是直接告诉 Hawa Code，例如“忘掉我之前说过的 xxx”或“更新一下关于发布流程的记忆”。</p>
 <h2 id="开启和关闭" class="article-heading"><a href="#开启和关闭" class="headerlink" title="开启和关闭"></a>开启和关闭<a class="article-anchor" href="#开启和关闭" aria-hidden="true"></a></h2><p>自动记忆<strong>默认开启</strong>，无需任何配置。如需关闭，任选其一：</p>
-<p><strong>方式一：修改 settings.json</strong></p>
+<p><strong>方式一：使用 /memory 命令</strong></p>
+<p>输入 <code>/memory</code> 打开记忆管理界面，在 <strong>Auto-memory</strong> 开关上回车即可切换（设置会保存到 settings.json）。</p>
+<p><strong>方式二：修改 settings.json</strong></p>
 <figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"autoMemory"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"enabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">false</span></span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
-<p><strong>方式二：设置环境变量</strong></p>
+<p><strong>方式三：设置环境变量</strong></p>
 <figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line"><span class="built_in">export</span> HAWA_CODE_DISABLE_AUTO_MEMORY=1</span><br></pre></td></tr></tbody></table></figure>
 
 <p>使用 <code>--bare</code>（SIMPLE 模式）启动时，自动记忆默认关闭。</p>
@@ -179,7 +181,7 @@ var _hmt = _hmt || [];
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-12-08T15:48:11.058Z" itemprop="dateModified">上次更新：2026-12-08</time>
+                <time class="article-footer-updated" datetime="2026-12-08T15:53:18.733Z" itemprop="dateModified">上次更新：2026-12-08</time>
                 <a href="index.html" class="article-footer-next" title="安装"><span>下一页</span><i class="fa fa-chevron-right"></i></a>
               </footer>
               

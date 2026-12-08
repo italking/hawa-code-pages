@@ -54,8 +54,8 @@
 <meta property="og:description" content="自动梦境自动梦境（Auto Dream）是自动记忆的“整理者”。它会定期对记忆文件进行反思式整合，把近期积累的记忆合并、去重、纠错并更新索引，让记忆库长期保持清晰、准确、有条理。 自动梦境能做什么随着使用时间增长，记忆会不断累积：同一主题的信息可能分散在多个文件里、出现过时的说法，或者混有“昨天”“上周”这类会随时间失效的相对日期。自动梦境会定期执行一次整合，完成以下工作：  合并同类记忆：把新学">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-12-08T15:49:54.747Z">
-<meta property="article:modified_time" content="2026-12-08T15:49:54.747Z">
+<meta property="article:published_time" content="2026-12-08T15:53:20.374Z">
+<meta property="article:modified_time" content="2026-12-08T15:53:20.374Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -129,7 +129,10 @@ var _hmt = _hmt || [];
 <li><strong>整理索引</strong>：按主题重组记忆结构，精简 <code>MEMORY.md</code> 索引，让每条记忆都能被快速找到</li>
 </ul>
 <p>可以把它理解为：自动记忆负责“随时记录”，自动梦境负责“定期整理归档”。</p>
-<h2 id="开启方式" class="article-heading"><a href="#开启方式" class="headerlink" title="开启方式"></a>开启方式<a class="article-anchor" href="#开启方式" aria-hidden="true"></a></h2><p>自动梦境<strong>默认关闭</strong>，并且依赖自动记忆——自动记忆关闭时它不会运行。请在 settings.json 中开启：</p>
+<h2 id="开启方式" class="article-heading"><a href="#开启方式" class="headerlink" title="开启方式"></a>开启方式<a class="article-anchor" href="#开启方式" aria-hidden="true"></a></h2><p>自动梦境<strong>默认关闭</strong>，并且依赖自动记忆——自动记忆关闭时它不会运行。</p>
+<p><strong>方式一：使用 /memory 命令</strong></p>
+<p>输入 <code>/memory</code> 打开记忆管理界面，在 <strong>Auto-dream</strong> 开关上回车即可开启（设置会保存到 settings.json）。</p>
+<p><strong>方式二：修改 settings.json</strong></p>
 <figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"autoDream"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"enabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
 <h2 id="触发时机" class="article-heading"><a href="#触发时机" class="headerlink" title="触发时机"></a>触发时机<a class="article-anchor" href="#触发时机" aria-hidden="true"></a></h2><p>开启后，自动梦境在会话过程中自动触发，需同时满足两个条件：</p>
@@ -173,7 +176,7 @@ var _hmt = _hmt || [];
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-12-08T15:49:54.747Z" itemprop="dateModified">上次更新：2026-12-08</time>
+                <time class="article-footer-updated" datetime="2026-12-08T15:53:20.374Z" itemprop="dateModified">上次更新：2026-12-08</time>
                 <a href="index.html" class="article-footer-next" title="安装"><span>下一页</span><i class="fa fa-chevron-right"></i></a>
               </footer>
               
