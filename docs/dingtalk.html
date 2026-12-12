@@ -46,16 +46,16 @@
   <!-- RSS -->
   <link rel="alternate" href="/atom.xml" title="Hawa Code" type="application/atom+xml">
   <!-- Open Graph -->
-  <meta name="description" content="钉钉接入让 Hawa Code 能收听钉钉消息事件（消息、reaction、已读、撤回），并在开启回复能力后让 Agent 直接回复钉钉会话，形成双向闭环。 它由内置 MCP Server @dahawa&#x2F;hawa-channel 提供，基于 Channel 协议 注入通知，鉴权托管给钉钉 CLI dws（使用当前用户 OAuth 登录，无需 AppKey&#x2F;AppSecret）。  能做">
+  <meta name="description" content="钉钉接入让 Hawa Code 能收听钉钉消息事件（消息、reaction、已读、撤回），并在开启回复能力后让 Agent 直接回复钉钉会话，形成双向闭环。同时内置 configure_dingtalk 工具，支持 Agent 在会话中自助查看、修改、诊断钉钉配置并即时生效。 它由内置 MCP Server @dahawa&#x2F;hawa-channel 提供，基于 Channel 协议 注入通知，鉴权">
 <meta property="og:type" content="website">
 <meta property="og:title" content="钉钉">
 <meta property="og:url" content="https://www.hawacode.com/docs/dingtalk">
 <meta property="og:site_name" content="Hawa Code">
-<meta property="og:description" content="钉钉接入让 Hawa Code 能收听钉钉消息事件（消息、reaction、已读、撤回），并在开启回复能力后让 Agent 直接回复钉钉会话，形成双向闭环。 它由内置 MCP Server @dahawa&#x2F;hawa-channel 提供，基于 Channel 协议 注入通知，鉴权托管给钉钉 CLI dws（使用当前用户 OAuth 登录，无需 AppKey&#x2F;AppSecret）。  能做">
+<meta property="og:description" content="钉钉接入让 Hawa Code 能收听钉钉消息事件（消息、reaction、已读、撤回），并在开启回复能力后让 Agent 直接回复钉钉会话，形成双向闭环。同时内置 configure_dingtalk 工具，支持 Agent 在会话中自助查看、修改、诊断钉钉配置并即时生效。 它由内置 MCP Server @dahawa&#x2F;hawa-channel 提供，基于 Channel 协议 注入通知，鉴权">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-11-26T16:03:43.443Z">
-<meta property="article:modified_time" content="2026-11-26T16:03:43.443Z">
+<meta property="article:published_time" content="2026-12-12T14:55:14.396Z">
+<meta property="article:modified_time" content="2026-12-12T14:55:14.396Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -120,28 +120,32 @@ var _hmt = _hmt || [];
                 <h1 class="article-title" itemprop="name">钉钉</h1>
               </header>
               <div class="article-content" itemprop="articleBody">
-                <html><head></head><body><p>钉钉接入让 Hawa Code 能<strong>收听</strong>钉钉消息事件（消息、reaction、已读、撤回），并在开启回复能力后让 Agent <strong>直接回复</strong>钉钉会话，形成双向闭环。</p>
+                <html><head></head><body><p>钉钉接入让 Hawa Code 能<strong>收听</strong>钉钉消息事件（消息、reaction、已读、撤回），并在开启回复能力后让 Agent <strong>直接回复</strong>钉钉会话，形成双向闭环。同时内置 <code>configure_dingtalk</code> 工具，支持 Agent 在会话中<strong>自助查看、修改、诊断</strong>钉钉配置并即时生效。</p>
 <p>它由内置 MCP Server <a href="channel.html"><code>@dahawa/hawa-channel</code></a> 提供，基于 <a href="channel.html">Channel 协议</a> 注入通知，鉴权托管给钉钉 CLI <code>dws</code>（使用当前用户 OAuth 登录，无需 AppKey/AppSecret）。</p>
 <hr>
-<h2 id="能做什么" class="article-heading"><a href="#能做什么" class="headerlink" title="能做什么"></a>能做什么<a class="article-anchor" href="#能做什么" aria-hidden="true"></a></h2><figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">钉钉事件 ──▶ dws event +listen-im（长连接）──▶ hawa-channel（规范化）</span><br><span class="line">                                                    │</span><br><span class="line">                                                    ▼ notifications/hawacode/channel</span><br><span class="line">                                              Hawa Code 主 Agent 上下文</span><br><span class="line"></span><br><span class="line">Agent 回复 ──▶ send_dingtalk_message（MCP 工具）──▶ dws chat +messages-send ──▶ 钉钉</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="能做什么" class="article-heading"><a href="#能做什么" class="headerlink" title="能做什么"></a>能做什么<a class="article-anchor" href="#能做什么" aria-hidden="true"></a></h2><figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">钉钉事件 ──▶ dws event +listen-im（每个订阅源一个长连接）──▶ hawa-channel（过滤、去重、规范化）</span><br><span class="line">                                                                    │</span><br><span class="line">                                                                    ▼ notifications/hawacode/channel</span><br><span class="line">                                                              Hawa Code 主 Agent 上下文</span><br><span class="line"></span><br><span class="line">Agent 回复 ──▶ send_dingtalk_message（MCP 工具）──▶ dws chat +messages-send ──▶ 钉钉</span><br><span class="line">Agent 配置 ──▶ configure_dingtalk（MCP 工具）───▶ 校验、热更新订阅并持久化到配置文件</span><br></pre></td></tr></tbody></table></figure>
 
 <ul>
-<li><strong>收听</strong>：别人 @ 你、给你发单聊、群里发言、表情回复、已读、撤回等事件实时进入 Agent 上下文。</li>
+<li><strong>收听</strong>：别人 @ 你、给你发单聊、群里发言、表情回复、已读、撤回等事件实时进入 Agent 上下文，支持同时监听 1～20 个订阅源（不同群、指定人、不同 profile 等）。</li>
 <li><strong>回复</strong>：Agent 收到事件后，可调用 MCP 工具把回答发回对应的单聊或群。</li>
+<li><strong>自助配置</strong>：无需手动编辑 <code>.mcp.json</code> 或重启会话，直接让 Agent 通过 <code>configure_dingtalk</code> 完成配置与排错。</li>
 </ul>
 <hr>
 <h2 id="前置条件" class="article-heading"><a href="#前置条件" class="headerlink" title="前置条件"></a>前置条件<a class="article-anchor" href="#前置条件" aria-hidden="true"></a></h2><ul>
 <li>Node.js ≥ 20。</li>
 <li>安装钉钉 CLI <code>dws</code>，并完成当前用户 OAuth 登录：</li>
 </ul>
-<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">dws --version</span><br><span class="line">dws auth status --format json   <span class="comment"># 确认已登录</span></span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">dws --version</span><br><span class="line">dws auth status --format json   <span class="comment"># 确认已登录；使用多 profile 时需逐个确认</span></span><br></pre></td></tr></tbody></table></figure>
 
-<p>hawa-channel 启动时会自动检查 <code>dws</code> 可用性与登录状态，未登录会直接报错退出，不会静默失败。</p>
+<p>hawa-channel 启动时会检查 <code>dws</code> 可用性与所有生效 profile 的登录状态。若 <code>dws</code> 未安装或未登录，MCP Server <strong>不会退出</strong>，仅在 stderr 输出告警，可在会话中通过 <code>configure_dingtalk check</code> 诊断、用 <code>set</code> 修正后自愈；但环境变量或配置文件格式非法（含已移除的旧字段）仍会导致启动报错。</p>
 <hr>
-<h2 id="启用方式" class="article-heading"><a href="#启用方式" class="headerlink" title="启用方式"></a>启用方式<a class="article-anchor" href="#启用方式" aria-hidden="true"></a></h2><p>在 hawa-code 项目的 <code>.mcp.json</code> 中添加：</p>
-<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"channel"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"npx"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-channel"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"env"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">        <span class="attr">"WEBHOOK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"false"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"true"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_LISTEN_KIND"</span><span class="punctuation">:</span> <span class="string">"at-me"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_EVENTS"</span><span class="punctuation">:</span> <span class="string">"message"</span></span><br><span class="line">      <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+<h2 id="启用方式" class="article-heading"><a href="#启用方式" class="headerlink" title="启用方式"></a>启用方式<a class="article-anchor" href="#启用方式" aria-hidden="true"></a></h2><p>在 hawa-code 项目的 <code>.mcp.json</code> 中添加（单源场景同样使用 1 元素 <code>subscriptions</code> 数组）：</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"channel"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"npx"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-channel"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"env"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">        <span class="attr">"WEBHOOK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"false"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"true"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_SUBSCRIPTIONS"</span><span class="punctuation">:</span> <span class="string">"[{\"name\":\"at-me\",\"kind\":\"at-me\"}]"</span></span><br><span class="line">      <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
-<p>Webhook 与钉钉可独立开关（<code>WEBHOOK_ENABLED=false</code> 时无需配置 <code>WEBHOOK_SECRET</code>）。</p>
+<p>也可以只在 <code>.mcp.json</code> 中配置 <code>command</code> / <code>args</code>，连接后在会话里让 Agent 调用 <code>configure_dingtalk</code> 完成订阅与开关配置。Webhook 与钉钉相互独立，<code>WEBHOOK_ENABLED</code> 默认为 <code>false</code>。</p>
+<blockquote>
+<p><strong>旧配置迁移</strong>：旧版单源环境变量（<code>DINGTALK_LISTEN_KIND</code>、<code>DINGTALK_USER_QUERY</code>、<code>DINGTALK_CHAT_QUERY</code>、<code>DINGTALK_EVENTS</code>、<code>DINGTALK_SENDER_FILTER</code>）已移除，不再做兼容回退，请统一改用 <code>DINGTALK_SUBSCRIPTIONS</code> 或配置文件中的 <code>subscriptions</code>。</p>
+</blockquote>
 <h3 id="环境变量" class="article-heading"><a href="#环境变量" class="headerlink" title="环境变量"></a>环境变量<a class="article-anchor" href="#环境变量" aria-hidden="true"></a></h3><table>
 <thead>
 <tr>
@@ -153,37 +157,17 @@ var _hmt = _hmt || [];
 <tbody><tr>
 <td><code>DINGTALK_ENABLED</code></td>
 <td><code>false</code></td>
-<td>是否启动钉钉事件监听</td>
+<td>是否启动钉钉事件监听（为 <code>true</code> 时必须提供 <code>subscriptions</code>）</td>
 </tr>
 <tr>
-<td><code>DINGTALK_LISTEN_KIND</code></td>
-<td><code>at-me</code></td>
-<td>监听范围，见下表</td>
-</tr>
-<tr>
-<td><code>DINGTALK_EVENTS</code></td>
-<td><code>message</code></td>
-<td>逗号分隔：<code>message / reaction / read / recall</code></td>
-</tr>
-<tr>
-<td><code>DINGTALK_USER_QUERY</code></td>
+<td><code>DINGTALK_SUBSCRIPTIONS</code></td>
 <td>无</td>
-<td><code>kind=sender</code> 时<strong>必填</strong>，用户查询条件</td>
-</tr>
-<tr>
-<td><code>DINGTALK_CHAT_QUERY</code></td>
-<td>无</td>
-<td><code>kind=group</code> 时<strong>必填</strong>，群查询条件</td>
-</tr>
-<tr>
-<td><code>DINGTALK_SENDER_FILTER</code></td>
-<td>无</td>
-<td>发送人白名单，逗号分隔（姓名或 openDingtalkId），见下节</td>
+<td>订阅源 JSON 数组（1～20 项），字段见下节</td>
 </tr>
 <tr>
 <td><code>DINGTALK_SEND_ENABLED</code></td>
 <td><code>false</code></td>
-<td>是否注册 <code>send_dingtalk_message</code> 回复工具</td>
+<td>是否允许 <code>send_dingtalk_message</code> 发送消息（工具始终注册，关闭时调用返回 <code>40001</code>）</td>
 </tr>
 <tr>
 <td><code>DWS_BIN</code></td>
@@ -193,7 +177,12 @@ var _hmt = _hmt || [];
 <tr>
 <td><code>DWS_PROFILE</code></td>
 <td>无</td>
-<td>dws profile；监听与回复必须使用<strong>同一个</strong></td>
+<td>全局 dws profile；<code>send_dingtalk_message</code> 及未单独指定 <code>profile</code> 的订阅源使用</td>
+</tr>
+<tr>
+<td><code>CHANNEL_CONFIG_PATH</code></td>
+<td><code>&lt;cwd&gt;/.hcode/channel.config.json</code></td>
+<td>运行时持久化配置文件路径</td>
 </tr>
 <tr>
 <td><code>LOG_LEVEL</code></td>
@@ -201,7 +190,61 @@ var _hmt = _hmt || [];
 <td><code>debug / info / warn / error</code></td>
 </tr>
 </tbody></table>
-<h3 id="监听范围（LISTEN-KIND）" class="article-heading"><a href="#监听范围（LISTEN-KIND）" class="headerlink" title="监听范围（LISTEN_KIND）"></a>监听范围（LISTEN_KIND）<a class="article-anchor" href="#监听范围（LISTEN-KIND）" aria-hidden="true"></a></h3><table>
+<h3 id="订阅配置（subscriptions）" class="article-heading"><a href="#订阅配置（subscriptions）" class="headerlink" title="订阅配置（subscriptions）"></a>订阅配置（subscriptions）<a class="article-anchor" href="#订阅配置（subscriptions）" aria-hidden="true"></a></h3><p>监听单个或多个范围统一通过 <code>subscriptions</code> 数组声明（1～20 项），每个订阅源对应一个独立的 <code>dws event +listen-im</code> 子进程。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code></td>
+<td>否</td>
+<td><code>sub-1..n</code></td>
+<td>订阅源唯一标识，用于增量热更新、日志与 <code>meta.subscriptionName</code>，不可重名</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>是</td>
+<td>无</td>
+<td>监听范围：<code>at-me / all-direct / all-group / sender / group</code></td>
+</tr>
+<tr>
+<td><code>userQuery</code></td>
+<td><code>kind=sender</code> 时必填</td>
+<td>无</td>
+<td>用户查询条件</td>
+</tr>
+<tr>
+<td><code>chatQuery</code></td>
+<td><code>kind=group</code> 时必填</td>
+<td>无</td>
+<td>群查询条件</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>否</td>
+<td><code>["message"]</code></td>
+<td>事件类型数组：<code>message / reaction / read / recall</code></td>
+</tr>
+<tr>
+<td><code>senderFilter</code></td>
+<td>否</td>
+<td><code>[]</code></td>
+<td>发送人白名单（姓名或 openDingtalkId），空数组表示不过滤，见下节</td>
+</tr>
+<tr>
+<td><code>profile</code></td>
+<td>否</td>
+<td>全局 <code>dwsProfile</code></td>
+<td>该订阅源使用的 dws profile，可接入不同钉钉账号</td>
+</tr>
+</tbody></table>
+<p>各 <code>kind</code> 的支持范围：</p>
+<table>
 <thead>
 <tr>
 <th>kind</th>
@@ -211,7 +254,7 @@ var _hmt = _hmt || [];
 </thead>
 <tbody><tr>
 <td><code>at-me</code></td>
-<td>@当前用户的消息（默认）</td>
+<td>@当前用户的消息</td>
 <td>仅 <code>message</code></td>
 </tr>
 <tr>
@@ -226,27 +269,85 @@ var _hmt = _hmt || [];
 </tr>
 <tr>
 <td><code>sender</code></td>
-<td>指定用户，需 <code>DINGTALK_USER_QUERY</code></td>
+<td>指定用户（需 <code>userQuery</code>）</td>
 <td>四类事件均可</td>
 </tr>
 <tr>
 <td><code>group</code></td>
-<td>指定群，需 <code>DINGTALK_CHAT_QUERY</code></td>
+<td>指定群（需 <code>chatQuery</code>）</td>
 <td>四类事件均可</td>
 </tr>
 </tbody></table>
-<p>配置示例——监听指定群的消息和 reaction：</p>
-<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"DINGTALK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"true"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"DINGTALK_LISTEN_KIND"</span><span class="punctuation">:</span> <span class="string">"group"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"DINGTALK_CHAT_QUERY"</span><span class="punctuation">:</span> <span class="string">"研发群"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"DINGTALK_EVENTS"</span><span class="punctuation">:</span> <span class="string">"message,reaction"</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+<p>配置示例——同时监听 @我、指定群的消息和 reaction、以及另一个 profile 下的指定用户：</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"enabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"sendEnabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"dwsProfile"</span><span class="punctuation">:</span> <span class="string">"default-work"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"subscriptions"</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">{</span> <span class="attr">"name"</span><span class="punctuation">:</span> <span class="string">"at-me"</span><span class="punctuation">,</span> <span class="attr">"kind"</span><span class="punctuation">:</span> <span class="string">"at-me"</span> <span class="punctuation">}</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"name"</span><span class="punctuation">:</span> <span class="string">"fe-group"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"kind"</span><span class="punctuation">:</span> <span class="string">"group"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"chatQuery"</span><span class="punctuation">:</span> <span class="string">"前端群"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"events"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"message"</span><span class="punctuation">,</span> <span class="string">"reaction"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"senderFilter"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"张三"</span><span class="punctuation">,</span> <span class="string">"openDingtalkId-xxx"</span><span class="punctuation">]</span></span><br><span class="line">    <span class="punctuation">}</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">{</span> <span class="attr">"name"</span><span class="punctuation">:</span> <span class="string">"boss"</span><span class="punctuation">,</span> <span class="attr">"kind"</span><span class="punctuation">:</span> <span class="string">"sender"</span><span class="punctuation">,</span> <span class="attr">"userQuery"</span><span class="punctuation">:</span> <span class="string">"李四"</span><span class="punctuation">,</span> <span class="attr">"profile"</span><span class="punctuation">:</span> <span class="string">"personal"</span> <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
-<h3 id="发送人白名单（SENDER-FILTER）" class="article-heading"><a href="#发送人白名单（SENDER-FILTER）" class="headerlink" title="发送人白名单（SENDER_FILTER）"></a>发送人白名单（SENDER_FILTER）<a class="article-anchor" href="#发送人白名单（SENDER-FILTER）" aria-hidden="true"></a></h3><p><code>DINGTALK_LISTEN_KIND=sender</code> 只能通过 <code>DINGTALK_USER_QUERY</code> 唯一解析<strong>一个</strong>发送人。需要同时监听多个指定发送人时，用 <code>all-direct</code>（全部单聊）搭配白名单，由 hawa-channel 在注入 Agent 前按发送人过滤：</p>
-<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"channel"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"npx"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-channel"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"env"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">        <span class="attr">"WEBHOOK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"false"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"true"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_LISTEN_KIND"</span><span class="punctuation">:</span> <span class="string">"all-direct"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_SENDER_FILTER"</span><span class="punctuation">:</span> <span class="string">"张三,李四,openDingtalkId-xxx"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_EVENTS"</span><span class="punctuation">:</span> <span class="string">"message"</span></span><br><span class="line">      <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+<p>上述 JSON 可直接写入配置文件（默认 <code>&lt;cwd&gt;/.hcode/channel.config.json</code>，文件不存在或内容为空白时视为 <code>{}</code>），顶层仅支持 <code>enabled</code>、<code>subscriptions</code>、<code>sendEnabled</code>、<code>dwsBin</code>、<code>dwsProfile</code> 五个字段。</p>
+<p><strong>配置优先级</strong>：<code>默认值 &lt; 环境变量 &lt; 配置文件</code>（按钉钉字段逐项覆盖；<code>subscriptions</code> 为整组替换）。例如可在 <code>.mcp.json</code> 设 <code>DINGTALK_ENABLED=true</code>，在配置文件中维护 <code>subscriptions</code>。</p>
+<h3 id="发送人白名单（senderFilter）" class="article-heading"><a href="#发送人白名单（senderFilter）" class="headerlink" title="发送人白名单（senderFilter）"></a>发送人白名单（senderFilter）<a class="article-anchor" href="#发送人白名单（senderFilter）" aria-hidden="true"></a></h3><p><code>kind=sender</code> 只能通过 <code>userQuery</code> 唯一解析<strong>一个</strong>发送人。需要过滤多个指定发送人时，可在任一订阅源上配置 <code>senderFilter</code> 数组，由 hawa-channel 在注入 Agent 前按发送人过滤。例如接收全部单聊，但只放行张三、李四或指定 openDingtalkId：</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"enabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"subscriptions"</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"name"</span><span class="punctuation">:</span> <span class="string">"vip-direct"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"kind"</span><span class="punctuation">:</span> <span class="string">"all-direct"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"senderFilter"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"张三"</span><span class="punctuation">,</span> <span class="string">"李四"</span><span class="punctuation">,</span> <span class="string">"openDingtalkId-xxx"</span><span class="punctuation">]</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
-<p>上面的配置会接收全部单聊消息，但只有发送人是张三、李四或该 openDingtalkId 的消息才会注入 Agent，其余在 hawa-channel 内被丢弃。</p>
 <ul>
-<li>名单逗号分隔，条目可以是<strong>发送人姓名</strong>或 <strong>openDingtalkId</strong>，任一命中即放行；生产环境建议用 openDingtalkId 避免重名误匹配。</li>
-<li>白名单为空（未配置）时不过滤，<code>all-direct</code> 的全部单聊消息都会注入。</li>
-<li>白名单对所有 <code>LISTEN_KIND</code> 生效（不限于 <code>all-direct</code>），但 <code>all-direct / at-me / all-group</code> 本身仅支持 <code>message</code> 事件。</li>
-<li>名单变更需重启 MCP Server 生效；被过滤的消息可在 <code>LOG_LEVEL=debug</code> 日志中查看。</li>
+<li>条目可以是<strong>发送人姓名</strong>或 <strong>openDingtalkId</strong>，任一命中即放行；生产环境建议用 openDingtalkId 避免重名误匹配。</li>
+<li><code>senderFilter</code> 缺省或为空数组时不过滤。</li>
+<li>修改 <code>senderFilter</code> 会通过热替换即时生效，<strong>不会重启</strong>对应的 dws 子进程；被过滤的消息可在 <code>LOG_LEVEL=debug</code> 日志中查看。</li>
+</ul>
+<hr>
+<h2 id="运行时自配置（configure-dingtalk）" class="article-heading"><a href="#运行时自配置（configure-dingtalk）" class="headerlink" title="运行时自配置（configure_dingtalk）"></a>运行时自配置（configure_dingtalk）<a class="article-anchor" href="#运行时自配置（configure-dingtalk）" aria-hidden="true"></a></h2><p><code>configure_dingtalk</code> 工具<strong>始终注册</strong>，支持在会话中直接查看、修改、清除钉钉配置并立即生效，无需编辑 <code>.mcp.json</code> 或重连 MCP Server：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>action</code></td>
+<td>是</td>
+<td><code>get / set / clear / check</code></td>
+</tr>
+<tr>
+<td><code>items</code></td>
+<td><code>set</code> 时必填</td>
+<td>部分更新字段：<code>enabled</code>、<code>subscriptions</code>（整组替换）、<code>sendEnabled</code>、<code>dwsBin</code>、<code>dwsProfile</code></td>
+</tr>
+<tr>
+<td><code>keys</code></td>
+<td><code>clear</code> 时必填</td>
+<td>要从配置文件中移除的字段名数组，移除后回落到环境变量或默认值</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>action</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>get</code></td>
+<td>返回当前生效配置 <code>config</code>、各字段来源 <code>sources</code>（<code>file</code> 或 <code>env/default</code>）以及各订阅源运行状态 <code>status.subscriptions</code>（<code>listening</code> / <code>ready</code>）</td>
+</tr>
+<tr>
+<td><code>set</code></td>
+<td>校验通过后原子写入配置文件并热更新监听；返回 <code>changedKeys</code>、<code>listenerRestarted</code>、<code>listening</code>，若 dws 检查未通过附带 <code>dwsWarning</code></td>
+</tr>
+<tr>
+<td><code>clear</code></td>
+<td>从配置文件移除指定 <code>keys</code> 并即时按回落后的配置生效</td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td>诊断 <code>dws --version</code>、所有生效 profile 的 OAuth 登录态（<code>auth.profiles</code>）、配置合法性（<code>configError</code>）与监听状态</td>
+</tr>
+</tbody></table>
+<p>会话内工具调用示例——开启监听并订阅指定群、允许回复：</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"action"</span><span class="punctuation">:</span> <span class="string">"set"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"items"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"enabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"sendEnabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"subscriptions"</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">      <span class="punctuation">{</span> <span class="attr">"name"</span><span class="punctuation">:</span> <span class="string">"nbs"</span><span class="punctuation">,</span> <span class="attr">"kind"</span><span class="punctuation">:</span> <span class="string">"group"</span><span class="punctuation">,</span> <span class="attr">"chatQuery"</span><span class="punctuation">:</span> <span class="string">"NBS"</span> <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">]</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>修改前会先重读磁盘配置再合并，避免同工作区多个会话互相覆盖无关字段；校验失败返回 <code>code=40000</code>，不会落盘或改动运行状态。</li>
+<li><code>enabled=true</code> 时必须至少有一个订阅源（可在同一次 <code>set</code> 中同时传入 <code>subscriptions</code>）；<code>enabled=false</code> 时停止所有监听，但保留 <code>subscriptions</code> 配置。</li>
+<li>运行时变更按 <code>name</code> 增量 reconcile：未变更的订阅源保持运行，仅 <code>senderFilter</code> 变化时热替换过滤器，其余监听参数变化仅重启对应订阅源。</li>
 </ul>
 <hr>
 <h2 id="Agent-收到什么" class="article-heading"><a href="#Agent-收到什么" class="headerlink" title="Agent 收到什么"></a>Agent 收到什么<a class="article-anchor" href="#Agent-收到什么" aria-hidden="true"></a></h2><p>事件被规范化为统一格式后注入上下文：</p>
@@ -276,13 +377,14 @@ var _hmt = _hmt || [];
 </tbody></table>
 <ul>
 <li>非文本消息以类型标签展示：<code>[图片] / [语音] / [视频] / [文件] / [位置] / [链接] / [富文本]</code>。</li>
-<li><code>meta</code> 携带 <code>messageId</code>、<code>sender</code>、<code>chatId</code>、<code>msgtype</code>、<code>timestamp</code> 等，Agent 可用 <code>conversationId</code> 或 <code>senderOpenDingtalkId</code> 定位回复目标。</li>
+<li><code>meta</code> 携带 <code>messageId</code>、<code>eventKind</code>（<code>message / reaction / read / recall</code>）、<code>subscriptionName</code>（命中的订阅源名）、<code>sender</code>、<code>senderOpenDingtalkId</code>、<code>conversationId</code>、<code>chatId</code>、<code>msgtype</code>、<code>timestamp</code> 等，Agent 可用 <code>conversationId</code> 或 <code>senderOpenDingtalkId</code> 定位回复目标。</li>
+<li><strong>跨源去重</strong>：当订阅范围重叠（如同时配置 <code>at-me</code> 与 <code>all-direct</code>）时，相同 <code>eventKind + messageId + 操作人</code> 的事件在 10 分钟窗口内只会注入一次，不会重复打扰 Agent。</li>
 </ul>
 <hr>
-<h2 id="回复钉钉（send-dingtalk-message）" class="article-heading"><a href="#回复钉钉（send-dingtalk-message）" class="headerlink" title="回复钉钉（send_dingtalk_message）"></a>回复钉钉（send_dingtalk_message）<a class="article-anchor" href="#回复钉钉（send-dingtalk-message）" aria-hidden="true"></a></h2><p>回复能力<strong>默认关闭</strong>（避免 Agent 意外对外发消息），显式开启后才注册工具：</p>
-<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"DINGTALK_SEND_ENABLED"</span><span class="punctuation">:</span> <span class="string">"true"</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+<h2 id="回复钉钉（send-dingtalk-message）" class="article-heading"><a href="#回复钉钉（send-dingtalk-message）" class="headerlink" title="回复钉钉（send_dingtalk_message）"></a>回复钉钉（send_dingtalk_message）<a class="article-anchor" href="#回复钉钉（send-dingtalk-message）" aria-hidden="true"></a></h2><p>回复能力<strong>默认关闭</strong>（避免 Agent 意外对外发消息），但工具<strong>始终注册</strong>，可随时通过环境变量 <code>DINGTALK_SEND_ENABLED=true</code> 或 <code>configure_dingtalk</code> 开启，无需重连 MCP Server：</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"action"</span><span class="punctuation">:</span> <span class="string">"set"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"items"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"sendEnabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
-<p>工具参数：</p>
+<p>未开启时调用会返回 <code>code=40001</code> 及开启提示。工具参数：</p>
 <table>
 <thead>
 <tr>
@@ -294,7 +396,7 @@ var _hmt = _hmt || [];
 <tbody><tr>
 <td><code>content</code></td>
 <td>是</td>
-<td>回复文本，去除首尾空白后 1～4000 字符</td>
+<td>回复文本，非空白且长度不超过 4000 字符</td>
 </tr>
 <tr>
 <td><code>conversationId</code></td>
@@ -307,7 +409,7 @@ var _hmt = _hmt || [];
 <td>用户开放 ID，来自事件的 meta</td>
 </tr>
 </tbody></table>
-<p>两个目标参数必须且只能提供一个。工具实际调用 <code>dws chat +messages-send --as user</code> 发送，是否弹出权限确认取决于 hawa-code 自身的工具权限设置。</p>
+<p>两个目标参数必须且只能提供一个。工具实际调用 <code>dws chat +messages-send --as user</code> 发送，始终使用全局 <code>dwsProfile</code>（与订阅源各自的 <code>profile</code> 解耦），是否弹出权限确认取决于 hawa-code 自身的工具权限设置。</p>
 <hr>
 <h2 id="排错" class="article-heading"><a href="#排错" class="headerlink" title="排错"></a>排错<a class="article-anchor" href="#排错" aria-hidden="true"></a></h2><table>
 <thead>
@@ -317,20 +419,24 @@ var _hmt = _hmt || [];
 </tr>
 </thead>
 <tbody><tr>
-<td>启动报 <code>dws OAuth is not logged in</code></td>
-<td>执行 <code>dws auth login</code> 完成 OAuth，检查 <code>DWS_BIN</code>、<code>DWS_PROFILE</code></td>
+<td>启动日志提示 <code>dws runtime check failed at startup</code> / <code>dws OAuth is not logged in</code></td>
+<td>服务不会退出。执行 <code>dws auth login</code> 完成登录（多 profile 需分别登录），或调用 <code>configure_dingtalk check</code> 查看 <code>auth.profiles</code>，再用 <code>set</code> 修正 <code>dwsBin</code> / <code>dwsProfile</code> / <code>subscriptions</code></td>
+</tr>
+<tr>
+<td>启动直接失败（<code>startup failed</code>）</td>
+<td>检查 <code>DINGTALK_SUBSCRIPTIONS</code> 是否为合法 JSON 数组，以及 <code>channel.config.json</code> 是否包含未知或已移除的旧单源字段（如顶层 <code>listenKind</code>、<code>senderFilter</code>）</td>
 </tr>
 <tr>
 <td>收不到事件</td>
-<td>核对 <code>LISTEN_KIND</code>、用户/群查询条件、事件类型；日志出现 <code>dingtalk listener ready</code> 表示监听就绪</td>
+<td>调用 <code>configure_dingtalk get</code> 核对 <code>enabled</code>、<code>subscriptions</code>、<code>sources</code> 及各源 <code>ready</code> 状态；确认用户/群查询条件、<code>events</code> 与 <code>senderFilter</code>；日志出现带 <code>subscription</code> 名的 <code>dingtalk listener ready</code> 表示对应源已就绪</td>
 </tr>
 <tr>
 <td>监听频繁重启</td>
-<td>正常重连行为（指数退避 + dws 订阅状态检查）；若持续失败看 <code>LOG_LEVEL=debug</code> 的 dws stderr</td>
+<td>正常重连与订阅保护行为（启动错峰 + 指数退避抖动 + 同 profile <code>dws event status</code> 串行检查）；若持续失败看 <code>LOG_LEVEL=debug</code> 的 dws stderr</td>
 </tr>
 <tr>
-<td><code>tools/list</code> 没有回复工具</td>
-<td>确认 <code>DINGTALK_SEND_ENABLED=true</code> 并重新连接 MCP Server</td>
+<td><code>send_dingtalk_message</code> 返回 <code>40001</code></td>
+<td>回复开关未开启，调用 <code>configure_dingtalk</code> 执行 <code>set { "sendEnabled": true }</code> 即可即时开启</td>
 </tr>
 <tr>
 <td>无日志</td>
@@ -339,15 +445,16 @@ var _hmt = _hmt || [];
 </tbody></table>
 <hr>
 <h2 id="原理简述" class="article-heading"><a href="#原理简述" class="headerlink" title="原理简述"></a>原理简述<a class="article-anchor" href="#原理简述" aria-hidden="true"></a></h2><ul>
-<li><strong>不自建协议</strong>：复用 <code>dws event +listen-im</code> 长连接订阅 IM 事件，订阅维护、self-loop 过滤由 dws 负责；hawa-channel 只消费其 stdout 的 NDJSON 事件流并做字段规范化。</li>
-<li><strong>鉴权托管</strong>：使用 dws 当前用户 OAuth（开源 normal 模式免 AppKey/AppSecret），hawa-channel 不接触、不存储任何钉钉密钥；凭据由 dws 自行保存在 <code>~/.dws</code>。</li>
-<li><strong>健壮性</strong>：进程退出按指数退避自动重连，重连前先查询 <code>dws event status</code>，尊重 dws 的订阅保护（冷却期不强行重建订阅）。</li>
+<li><strong>不自建协议</strong>：每个订阅源复用一个 <code>dws event +listen-im</code> 长连接子进程，订阅维护、self-loop 过滤由 dws 负责；hawa-channel 只消费其 stdout 的 NDJSON 事件流并做字段规范化。</li>
+<li><strong>多源编排</strong>：<code>DwsListenerManager</code> 按订阅 <code>name</code> 做增量热更新（未变更源不重启、仅改 <code>senderFilter</code> 热替换、变更源立即重启），启动按 500ms 间隔错峰，重连采用指数退避 + 随机抖动，同 profile 重启前串行执行 <code>dws event status</code> 检查，尊重 dws 订阅保护（冷却期不强行重建订阅）；跨源按 <code>eventKind + messageId + 操作人</code> 做 TTL-LRU 去重。</li>
+<li><strong>配置自愈</strong>：<code>configure_dingtalk</code> 在持久化前完成 schema 与跨字段校验，原子写入配置文件后热生效；启动时 dws 可用性/登录检查失败降级为 warn，保留会话内修复能力。</li>
+<li><strong>鉴权托管</strong>：使用 dws 当前用户 OAuth（开源 normal 模式免 AppKey/AppSecret），支持按订阅源切换 profile；hawa-channel 不接触、不存储任何钉钉密钥，凭据由 dws 自行保存在 <code>~/.dws</code>。</li>
 <li><strong>统一出口</strong>：规范化后统一通过 MCP notification（<code>notifications/hawacode/channel</code>，<code>source=dingtalk</code>）注入 Agent；回复反向走 MCP 工具调用 dws，全程不经 shell。</li>
 </ul>
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-11-26T16:03:43.443Z" itemprop="dateModified">上次更新：2026-11-27</time>
+                <time class="article-footer-updated" datetime="2026-12-12T14:55:14.396Z" itemprop="dateModified">上次更新：2026-12-12</time>
                 <a href="index.html" class="article-footer-next" title="安装"><span>下一页</span><i class="fa fa-chevron-right"></i></a>
               </footer>
               
@@ -356,7 +463,7 @@ var _hmt = _hmt || [];
           <aside id="article-toc" role="navigation">
             <div id="article-toc-inner">
               <strong class="sidebar-title">目录</strong>
-              <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-text">能做什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%89%8D%E7%BD%AE%E6%9D%A1%E4%BB%B6"><span class="toc-text">前置条件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="toc-text">启用方式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="toc-text">环境变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%91%E5%90%AC%E8%8C%83%E5%9B%B4%EF%BC%88LISTEN-KIND%EF%BC%89"><span class="toc-text">监听范围（LISTEN_KIND）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%91%E9%80%81%E4%BA%BA%E7%99%BD%E5%90%8D%E5%8D%95%EF%BC%88SENDER-FILTER%EF%BC%89"><span class="toc-text">发送人白名单（SENDER_FILTER）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Agent-%E6%94%B6%E5%88%B0%E4%BB%80%E4%B9%88"><span class="toc-text">Agent 收到什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9E%E5%A4%8D%E9%92%89%E9%92%89%EF%BC%88send-dingtalk-message%EF%BC%89"><span class="toc-text">回复钉钉（send_dingtalk_message）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%92%E9%94%99"><span class="toc-text">排错</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E7%90%86%E7%AE%80%E8%BF%B0"><span class="toc-text">原理简述</span></a></li></ol>
+              <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-text">能做什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%89%8D%E7%BD%AE%E6%9D%A1%E4%BB%B6"><span class="toc-text">前置条件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="toc-text">启用方式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="toc-text">环境变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%A2%E9%98%85%E9%85%8D%E7%BD%AE%EF%BC%88subscriptions%EF%BC%89"><span class="toc-text">订阅配置（subscriptions）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%91%E9%80%81%E4%BA%BA%E7%99%BD%E5%90%8D%E5%8D%95%EF%BC%88senderFilter%EF%BC%89"><span class="toc-text">发送人白名单（senderFilter）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%97%B6%E8%87%AA%E9%85%8D%E7%BD%AE%EF%BC%88configure-dingtalk%EF%BC%89"><span class="toc-text">运行时自配置（configure_dingtalk）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Agent-%E6%94%B6%E5%88%B0%E4%BB%80%E4%B9%88"><span class="toc-text">Agent 收到什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9E%E5%A4%8D%E9%92%89%E9%92%89%EF%BC%88send-dingtalk-message%EF%BC%89"><span class="toc-text">回复钉钉（send_dingtalk_message）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%92%E9%94%99"><span class="toc-text">排错</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E7%90%86%E7%AE%80%E8%BF%B0"><span class="toc-text">原理简述</span></a></li></ol>
               <a href="#" id="article-toc-top">回到顶部</a>
             </div>
           </aside>

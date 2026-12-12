@@ -46,16 +46,16 @@
   <!-- RSS -->
   <link rel="alternate" href="/atom.xml" title="Hawa Code" type="application/atom+xml">
   <!-- Open Graph -->
-  <meta name="description" content="DingTalk integration lets Hawa Code listen to DingTalk message events (message, reaction, read, recall) and, once reply is enabled, reply to DingTalk conversations directly — a two-way loop. It is pro">
+  <meta name="description" content="DingTalk integration lets Hawa Code listen to DingTalk message events (message, reaction, read, recall) and, once reply is enabled, reply to DingTalk conversations directly — a two-way loop. It also i">
 <meta property="og:type" content="website">
 <meta property="og:title" content="DingTalk">
 <meta property="og:url" content="https://www.hawacode.com/en/docs/dingtalk">
 <meta property="og:site_name" content="Hawa Code">
-<meta property="og:description" content="DingTalk integration lets Hawa Code listen to DingTalk message events (message, reaction, read, recall) and, once reply is enabled, reply to DingTalk conversations directly — a two-way loop. It is pro">
+<meta property="og:description" content="DingTalk integration lets Hawa Code listen to DingTalk message events (message, reaction, read, recall) and, once reply is enabled, reply to DingTalk conversations directly — a two-way loop. It also i">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-11-26T16:20:35.713Z">
-<meta property="article:modified_time" content="2026-11-26T16:20:35.713Z">
+<meta property="article:published_time" content="2026-12-12T15:02:37.060Z">
+<meta property="article:modified_time" content="2026-12-12T15:02:37.060Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -120,28 +120,32 @@ var _hmt = _hmt || [];
                 <h1 class="article-title" itemprop="name">DingTalk</h1>
               </header>
               <div class="article-content" itemprop="articleBody">
-                <html><head></head><body><p>DingTalk integration lets Hawa Code <strong>listen</strong> to DingTalk message events (message, reaction, read, recall) and, once reply is enabled, <strong>reply</strong> to DingTalk conversations directly — a two-way loop.</p>
+                <html><head></head><body><p>DingTalk integration lets Hawa Code <strong>listen</strong> to DingTalk message events (message, reaction, read, recall) and, once reply is enabled, <strong>reply</strong> to DingTalk conversations directly — a two-way loop. It also includes a built-in <code>configure_dingtalk</code> tool so the agent can <strong>inspect, update, and diagnose</strong> the DingTalk configuration right inside the session, taking effect immediately.</p>
 <p>It is provided by the built-in MCP server <a href="channel.html"><code>@dahawa/hawa-channel</code></a>. Notifications are injected through the <a href="channel.html">Channel protocol</a>, and authentication is delegated to the DingTalk CLI <code>dws</code> (using the current user’s OAuth login — no AppKey/AppSecret required).</p>
 <hr>
-<h2 id="What-It-Does" class="article-heading"><a href="#What-It-Does" class="headerlink" title="What It Does"></a>What It Does<a class="article-anchor" href="#What-It-Does" aria-hidden="true"></a></h2><figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">DingTalk event ──▶ dws event +listen-im (long connection)──▶ hawa-channel (normalization)</span><br><span class="line">                                                                 │</span><br><span class="line">                                                                 ▼ notifications/hawacode/channel</span><br><span class="line">                                                           Hawa Code main agent context</span><br><span class="line"></span><br><span class="line">Agent reply ──▶ send_dingtalk_message (MCP tool)──▶ dws chat +messages-send ──▶ DingTalk</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="What-It-Does" class="article-heading"><a href="#What-It-Does" class="headerlink" title="What It Does"></a>What It Does<a class="article-anchor" href="#What-It-Does" aria-hidden="true"></a></h2><figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">DingTalk event ──▶ dws event +listen-im (one long connection per subscription)──▶ hawa-channel (filter, dedup, normalize)</span><br><span class="line">                                                                                          │</span><br><span class="line">                                                                                          ▼ notifications/hawacode/channel</span><br><span class="line">                                                                                    Hawa Code main agent context</span><br><span class="line"></span><br><span class="line">Agent reply  ──▶ send_dingtalk_message (MCP tool)──▶ dws chat +messages-send ──▶ DingTalk</span><br><span class="line">Agent config ──▶ configure_dingtalk (MCP tool)────▶ validate, hot-reload subscriptions, and persist to config file</span><br></pre></td></tr></tbody></table></figure>
 
 <ul>
-<li><strong>Listen</strong>: messages that @ you, direct chats, group messages, reactions, reads and recalls are injected into the agent context in real time.</li>
+<li><strong>Listen</strong>: messages that @ you, direct chats, group messages, reactions, reads and recalls are injected into the agent context in real time. You can run 1–20 subscriptions at once (different chats, specific senders, different profiles, etc.).</li>
 <li><strong>Reply</strong>: after receiving an event, the agent can call the MCP tool to send the answer back to the corresponding direct chat or group.</li>
+<li><strong>Self-configuration</strong>: no need to edit <code>.mcp.json</code> or restart the session — the agent can configure and troubleshoot everything through <code>configure_dingtalk</code>.</li>
 </ul>
 <hr>
 <h2 id="Prerequisites" class="article-heading"><a href="#Prerequisites" class="headerlink" title="Prerequisites"></a>Prerequisites<a class="article-anchor" href="#Prerequisites" aria-hidden="true"></a></h2><ul>
 <li>Node.js ≥ 20.</li>
 <li>Install the DingTalk CLI <code>dws</code> and complete OAuth login for the current user:</li>
 </ul>
-<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">dws --version</span><br><span class="line">dws auth status --format json   <span class="comment"># confirm logged in</span></span><br></pre></td></tr></tbody></table></figure>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">dws --version</span><br><span class="line">dws auth status --format json   <span class="comment"># confirm logged in; repeat for each profile if using multiple profiles</span></span><br></pre></td></tr></tbody></table></figure>
 
-<p>On startup hawa-channel automatically checks <code>dws</code> availability and login status. It exits with an error if not logged in — it never fails silently.</p>
+<p>On startup hawa-channel checks <code>dws</code> availability and OAuth login for every effective profile. If <code>dws</code> is missing or not logged in, the MCP server <strong>does not exit</strong> — it only logs a warning to stderr, so you can diagnose it with <code>configure_dingtalk check</code> and fix it with <code>set</code> in the same session. However, invalid environment variables or config file fields (including removed legacy fields) will still fail startup.</p>
 <hr>
-<h2 id="Enabling" class="article-heading"><a href="#Enabling" class="headerlink" title="Enabling"></a>Enabling<a class="article-anchor" href="#Enabling" aria-hidden="true"></a></h2><p>Add the following to the <code>.mcp.json</code> of your hawa-code project:</p>
-<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"channel"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"npx"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-channel"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"env"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">        <span class="attr">"WEBHOOK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"false"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"true"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_LISTEN_KIND"</span><span class="punctuation">:</span> <span class="string">"at-me"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_EVENTS"</span><span class="punctuation">:</span> <span class="string">"message"</span></span><br><span class="line">      <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+<h2 id="Enabling" class="article-heading"><a href="#Enabling" class="headerlink" title="Enabling"></a>Enabling<a class="article-anchor" href="#Enabling" aria-hidden="true"></a></h2><p>Add the following to the <code>.mcp.json</code> of your hawa-code project (a single source is just a 1-item <code>subscriptions</code> array):</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"channel"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"npx"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-channel"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"env"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">        <span class="attr">"WEBHOOK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"false"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"true"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_SUBSCRIPTIONS"</span><span class="punctuation">:</span> <span class="string">"[{\"name\":\"at-me\",\"kind\":\"at-me\"}]"</span></span><br><span class="line">      <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
-<p>Webhook and DingTalk can be toggled independently (<code>WEBHOOK_ENABLED=false</code> means no <code>WEBHOOK_SECRET</code> is needed).</p>
+<p>You can also configure only <code>command</code> / <code>args</code> in <code>.mcp.json</code>, then ask the agent to set up subscriptions and toggles via <code>configure_dingtalk</code> after connecting. Webhook and DingTalk are independent; <code>WEBHOOK_ENABLED</code> defaults to <code>false</code>.</p>
+<blockquote>
+<p><strong>Migrating legacy config</strong>: the old single-source environment variables (<code>DINGTALK_LISTEN_KIND</code>, <code>DINGTALK_USER_QUERY</code>, <code>DINGTALK_CHAT_QUERY</code>, <code>DINGTALK_EVENTS</code>, <code>DINGTALK_SENDER_FILTER</code>) have been removed with no fallback. Use <code>DINGTALK_SUBSCRIPTIONS</code> or <code>subscriptions</code> in the config file instead.</p>
+</blockquote>
 <h3 id="Environment-Variables" class="article-heading"><a href="#Environment-Variables" class="headerlink" title="Environment Variables"></a>Environment Variables<a class="article-anchor" href="#Environment-Variables" aria-hidden="true"></a></h3><table>
 <thead>
 <tr>
@@ -153,37 +157,17 @@ var _hmt = _hmt || [];
 <tbody><tr>
 <td><code>DINGTALK_ENABLED</code></td>
 <td><code>false</code></td>
-<td>Start the DingTalk event listener</td>
+<td>Start DingTalk event listening (<code>subscriptions</code> must be provided when <code>true</code>)</td>
 </tr>
 <tr>
-<td><code>DINGTALK_LISTEN_KIND</code></td>
-<td><code>at-me</code></td>
-<td>Listen scope, see the table below</td>
-</tr>
-<tr>
-<td><code>DINGTALK_EVENTS</code></td>
-<td><code>message</code></td>
-<td>Comma-separated: <code>message / reaction / read / recall</code></td>
-</tr>
-<tr>
-<td><code>DINGTALK_USER_QUERY</code></td>
+<td><code>DINGTALK_SUBSCRIPTIONS</code></td>
 <td>none</td>
-<td><strong>Required</strong> when <code>kind=sender</code> — user query condition</td>
-</tr>
-<tr>
-<td><code>DINGTALK_CHAT_QUERY</code></td>
-<td>none</td>
-<td><strong>Required</strong> when <code>kind=group</code> — chat query condition</td>
-</tr>
-<tr>
-<td><code>DINGTALK_SENDER_FILTER</code></td>
-<td>none</td>
-<td>Sender whitelist, comma-separated (names or openDingtalkIds), see the section below</td>
+<td>JSON array of subscriptions (1–20 items); see the fields below</td>
 </tr>
 <tr>
 <td><code>DINGTALK_SEND_ENABLED</code></td>
 <td><code>false</code></td>
-<td>Register the <code>send_dingtalk_message</code> reply tool</td>
+<td>Allow <code>send_dingtalk_message</code> to send messages (the tool is always registered; calls return <code>40001</code> when disabled)</td>
 </tr>
 <tr>
 <td><code>DWS_BIN</code></td>
@@ -193,7 +177,12 @@ var _hmt = _hmt || [];
 <tr>
 <td><code>DWS_PROFILE</code></td>
 <td>none</td>
-<td>dws profile; listening and replying must use the <strong>same</strong> one</td>
+<td>Global dws profile; used by <code>send_dingtalk_message</code> and any subscription without its own <code>profile</code></td>
+</tr>
+<tr>
+<td><code>CHANNEL_CONFIG_PATH</code></td>
+<td><code>&lt;cwd&gt;/.hcode/channel.config.json</code></td>
+<td>Path to the persisted runtime config file</td>
 </tr>
 <tr>
 <td><code>LOG_LEVEL</code></td>
@@ -201,7 +190,61 @@ var _hmt = _hmt || [];
 <td><code>debug / info / warn / error</code></td>
 </tr>
 </tbody></table>
-<h3 id="Listen-Scope-LISTEN-KIND" class="article-heading"><a href="#Listen-Scope-LISTEN-KIND" class="headerlink" title="Listen Scope (LISTEN_KIND)"></a>Listen Scope (LISTEN_KIND)<a class="article-anchor" href="#Listen-Scope-LISTEN-KIND" aria-hidden="true"></a></h3><table>
+<h3 id="Subscriptions" class="article-heading"><a href="#Subscriptions" class="headerlink" title="Subscriptions"></a>Subscriptions<a class="article-anchor" href="#Subscriptions" aria-hidden="true"></a></h3><p>Both single-source and multi-source listening are declared through a <code>subscriptions</code> array (1–20 items). Each subscription runs its own <code>dws event +listen-im</code> child process.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code></td>
+<td>No</td>
+<td><code>sub-1..n</code></td>
+<td>Unique subscription ID used for incremental hot reload, logs, and <code>meta.subscriptionName</code>; must not be duplicated</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>Yes</td>
+<td>none</td>
+<td>Listen scope: <code>at-me / all-direct / all-group / sender / group</code></td>
+</tr>
+<tr>
+<td><code>userQuery</code></td>
+<td>Required when <code>kind=sender</code></td>
+<td>none</td>
+<td>User query condition</td>
+</tr>
+<tr>
+<td><code>chatQuery</code></td>
+<td>Required when <code>kind=group</code></td>
+<td>none</td>
+<td>Chat query condition</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>No</td>
+<td><code>["message"]</code></td>
+<td>Event types: <code>message / reaction / read / recall</code></td>
+</tr>
+<tr>
+<td><code>senderFilter</code></td>
+<td>No</td>
+<td><code>[]</code></td>
+<td>Sender whitelist (names or openDingtalkIds); empty means no filtering, see below</td>
+</tr>
+<tr>
+<td><code>profile</code></td>
+<td>No</td>
+<td>Global <code>dwsProfile</code></td>
+<td>dws profile for this subscription, allowing multiple DingTalk accounts</td>
+</tr>
+</tbody></table>
+<p>Supported scopes by <code>kind</code>:</p>
+<table>
 <thead>
 <tr>
 <th>kind</th>
@@ -211,7 +254,7 @@ var _hmt = _hmt || [];
 </thead>
 <tbody><tr>
 <td><code>at-me</code></td>
-<td>Messages that @ the current user (default)</td>
+<td>Messages that @ the current user</td>
 <td><code>message</code> only</td>
 </tr>
 <tr>
@@ -226,27 +269,85 @@ var _hmt = _hmt || [];
 </tr>
 <tr>
 <td><code>sender</code></td>
-<td>A specific user — requires <code>DINGTALK_USER_QUERY</code></td>
+<td>A specific user (requires <code>userQuery</code>)</td>
 <td>All four event kinds</td>
 </tr>
 <tr>
 <td><code>group</code></td>
-<td>A specific chat — requires <code>DINGTALK_CHAT_QUERY</code></td>
+<td>A specific chat (requires <code>chatQuery</code>)</td>
 <td>All four event kinds</td>
 </tr>
 </tbody></table>
-<p>Example — listen to messages and reactions in a specific group:</p>
-<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"DINGTALK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"true"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"DINGTALK_LISTEN_KIND"</span><span class="punctuation">:</span> <span class="string">"group"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"DINGTALK_CHAT_QUERY"</span><span class="punctuation">:</span> <span class="string">"Dev Group"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"DINGTALK_EVENTS"</span><span class="punctuation">:</span> <span class="string">"message,reaction"</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+<p>Example — listen to @-mentions, messages and reactions in a specific chat, and a specific user under another profile:</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"enabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"sendEnabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"dwsProfile"</span><span class="punctuation">:</span> <span class="string">"default-work"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"subscriptions"</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">{</span> <span class="attr">"name"</span><span class="punctuation">:</span> <span class="string">"at-me"</span><span class="punctuation">,</span> <span class="attr">"kind"</span><span class="punctuation">:</span> <span class="string">"at-me"</span> <span class="punctuation">}</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"name"</span><span class="punctuation">:</span> <span class="string">"fe-group"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"kind"</span><span class="punctuation">:</span> <span class="string">"group"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"chatQuery"</span><span class="punctuation">:</span> <span class="string">"Dev Group"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"events"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"message"</span><span class="punctuation">,</span> <span class="string">"reaction"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"senderFilter"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"Zhang San"</span><span class="punctuation">,</span> <span class="string">"openDingtalkId-xxx"</span><span class="punctuation">]</span></span><br><span class="line">    <span class="punctuation">}</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">{</span> <span class="attr">"name"</span><span class="punctuation">:</span> <span class="string">"boss"</span><span class="punctuation">,</span> <span class="attr">"kind"</span><span class="punctuation">:</span> <span class="string">"sender"</span><span class="punctuation">,</span> <span class="attr">"userQuery"</span><span class="punctuation">:</span> <span class="string">"Li Si"</span><span class="punctuation">,</span> <span class="attr">"profile"</span><span class="punctuation">:</span> <span class="string">"personal"</span> <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
-<h3 id="Sender-Whitelist-SENDER-FILTER" class="article-heading"><a href="#Sender-Whitelist-SENDER-FILTER" class="headerlink" title="Sender Whitelist (SENDER_FILTER)"></a>Sender Whitelist (SENDER_FILTER)<a class="article-anchor" href="#Sender-Whitelist-SENDER-FILTER" aria-hidden="true"></a></h3><p><code>DINGTALK_LISTEN_KIND=sender</code> can only resolve <strong>one</strong> sender via <code>DINGTALK_USER_QUERY</code>. To listen to multiple specific senders at once, combine <code>all-direct</code> (all direct chats) with a whitelist — hawa-channel filters messages by sender before injecting them into the agent:</p>
-<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"channel"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"npx"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-channel"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"env"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">        <span class="attr">"WEBHOOK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"false"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_ENABLED"</span><span class="punctuation">:</span> <span class="string">"true"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_LISTEN_KIND"</span><span class="punctuation">:</span> <span class="string">"all-direct"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_SENDER_FILTER"</span><span class="punctuation">:</span> <span class="string">"Zhang San,Li Si,openDingtalkId-xxx"</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">"DINGTALK_EVENTS"</span><span class="punctuation">:</span> <span class="string">"message"</span></span><br><span class="line">      <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+<p>You can write this JSON directly to the config file (default <code>&lt;cwd&gt;/.hcode/channel.config.json</code>; a missing or blank file is treated as <code>{}</code>). Only five top-level fields are accepted: <code>enabled</code>, <code>subscriptions</code>, <code>sendEnabled</code>, <code>dwsBin</code>, and <code>dwsProfile</code>.</p>
+<p><strong>Precedence</strong>: <code>defaults &lt; environment variables &lt; config file</code> (merged per DingTalk field; <code>subscriptions</code> is replaced as a whole list). For example, set <code>DINGTALK_ENABLED=true</code> in <code>.mcp.json</code> and maintain <code>subscriptions</code> in the config file.</p>
+<h3 id="Sender-Whitelist-senderFilter" class="article-heading"><a href="#Sender-Whitelist-senderFilter" class="headerlink" title="Sender Whitelist (senderFilter)"></a>Sender Whitelist (senderFilter)<a class="article-anchor" href="#Sender-Whitelist-senderFilter" aria-hidden="true"></a></h3><p><code>kind=sender</code> resolves only <strong>one</strong> sender via <code>userQuery</code>. To allow multiple specific senders, set <code>senderFilter</code> on any subscription — hawa-channel filters messages by sender before injecting them into the agent. For example, receive all direct chats but only let through Zhang San, Li Si, or a specific openDingtalkId:</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"enabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"subscriptions"</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"name"</span><span class="punctuation">:</span> <span class="string">"vip-direct"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"kind"</span><span class="punctuation">:</span> <span class="string">"all-direct"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"senderFilter"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"Zhang San"</span><span class="punctuation">,</span> <span class="string">"Li Si"</span><span class="punctuation">,</span> <span class="string">"openDingtalkId-xxx"</span><span class="punctuation">]</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
-<p>With the configuration above, all direct chat messages are received, but only those sent by Zhang San, Li Si, or that openDingtalkId are injected into the agent — the rest are discarded inside hawa-channel.</p>
 <ul>
-<li>The list is comma-separated; entries can be <strong>sender names</strong> or <strong>openDingtalkIds</strong> — a match on either lets the message through. In production, prefer openDingtalkIds to avoid mismatches caused by duplicate names.</li>
-<li>When the whitelist is empty (not configured), no filtering occurs and all direct chat messages from <code>all-direct</code> are injected.</li>
-<li>The whitelist applies to every <code>LISTEN_KIND</code> (not just <code>all-direct</code>), but <code>all-direct / at-me / all-group</code> themselves only support <code>message</code> events.</li>
-<li>Changes to the list require restarting the MCP server to take effect; filtered-out messages can be seen in <code>LOG_LEVEL=debug</code> logs.</li>
+<li>Entries can be <strong>sender names</strong> or <strong>openDingtalkIds</strong> — a match on either lets the message through. In production, prefer openDingtalkIds to avoid mismatches caused by duplicate names.</li>
+<li>When <code>senderFilter</code> is omitted or empty, no filtering occurs.</li>
+<li>Updating <code>senderFilter</code> is hot-swapped in place <strong>without restarting</strong> the dws child process; filtered-out messages can be seen in <code>LOG_LEVEL=debug</code> logs.</li>
+</ul>
+<hr>
+<h2 id="Runtime-Self-Configuration-configure-dingtalk" class="article-heading"><a href="#Runtime-Self-Configuration-configure-dingtalk" class="headerlink" title="Runtime Self-Configuration (configure_dingtalk)"></a>Runtime Self-Configuration (configure_dingtalk)<a class="article-anchor" href="#Runtime-Self-Configuration-configure-dingtalk" aria-hidden="true"></a></h2><p>The <code>configure_dingtalk</code> tool is <strong>always registered</strong>. It lets the agent inspect, update, or clear DingTalk settings directly in the session — applied immediately without editing <code>.mcp.json</code> or reconnecting the MCP server:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>action</code></td>
+<td>Yes</td>
+<td><code>get / set / clear / check</code></td>
+</tr>
+<tr>
+<td><code>items</code></td>
+<td>Required for <code>set</code></td>
+<td>Partial update of <code>enabled</code>, <code>subscriptions</code> (whole-list replace), <code>sendEnabled</code>, <code>dwsBin</code>, <code>dwsProfile</code></td>
+</tr>
+<tr>
+<td><code>keys</code></td>
+<td>Required for <code>clear</code></td>
+<td>Field names to remove from the config file, falling back to environment variables or defaults</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>action</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>get</code></td>
+<td>Returns the effective <code>config</code>, per-field <code>sources</code> (<code>file</code> or <code>env/default</code>), and per-subscription runtime state <code>status.subscriptions</code> (<code>listening</code> / <code>ready</code>)</td>
+</tr>
+<tr>
+<td><code>set</code></td>
+<td>Validates, atomically persists to the config file, and hot-reloads listeners; returns <code>changedKeys</code>, <code>listenerRestarted</code>, <code>listening</code>, plus <code>dwsWarning</code> if the dws check fails</td>
+</tr>
+<tr>
+<td><code>clear</code></td>
+<td>Removes the given <code>keys</code> from the config file and immediately applies the fallback config</td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td>Diagnoses <code>dws --version</code>, OAuth login for every effective profile (<code>auth.profiles</code>), config validity (<code>configError</code>), and listener status</td>
+</tr>
+</tbody></table>
+<p>Example tool call in a session — enable listening for a specific chat and allow replies:</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"action"</span><span class="punctuation">:</span> <span class="string">"set"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"items"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"enabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"sendEnabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">"subscriptions"</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">      <span class="punctuation">{</span> <span class="attr">"name"</span><span class="punctuation">:</span> <span class="string">"nbs"</span><span class="punctuation">,</span> <span class="attr">"kind"</span><span class="punctuation">:</span> <span class="string">"group"</span><span class="punctuation">,</span> <span class="attr">"chatQuery"</span><span class="punctuation">:</span> <span class="string">"NBS"</span> <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">]</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<ul>
+<li>Before applying changes, hawa-channel re-reads the config file and merges on top of it so concurrent sessions in the same workspace don’t overwrite unrelated fields. Validation failures return <code>code=40000</code> without persisting or changing runtime state.</li>
+<li><code>enabled=true</code> requires at least one subscription (you can pass <code>subscriptions</code> in the same <code>set</code> call). <code>enabled=false</code> stops all listeners but keeps <code>subscriptions</code> in the config.</li>
+<li>Runtime changes reconcile by <code>name</code>: unchanged subscriptions keep running, <code>senderFilter</code>-only changes hot-swap the filter, and other listener parameter changes restart only the affected subscription.</li>
 </ul>
 <hr>
 <h2 id="What-the-Agent-Receives" class="article-heading"><a href="#What-the-Agent-Receives" class="headerlink" title="What the Agent Receives"></a>What the Agent Receives<a class="article-anchor" href="#What-the-Agent-Receives" aria-hidden="true"></a></h2><p>Events are normalized into a unified format before being injected:</p>
@@ -276,13 +377,14 @@ var _hmt = _hmt || [];
 </tbody></table>
 <ul>
 <li>Non-text messages are rendered with type labels: <code>[图片] / [语音] / [视频] / [文件] / [位置] / [链接] / [富文本]</code> (image / voice / video / file / location / link / rich text).</li>
-<li><code>meta</code> carries <code>messageId</code>, <code>sender</code>, <code>chatId</code>, <code>msgtype</code>, <code>timestamp</code>, etc. The agent can use <code>conversationId</code> or <code>senderOpenDingtalkId</code> from the event to target its reply.</li>
+<li><code>meta</code> carries <code>messageId</code>, <code>eventKind</code> (<code>message / reaction / read / recall</code>), <code>subscriptionName</code> (the subscription that delivered it), <code>sender</code>, <code>senderOpenDingtalkId</code>, <code>conversationId</code>, <code>chatId</code>, <code>msgtype</code>, <code>timestamp</code>, etc. The agent can use <code>conversationId</code> or <code>senderOpenDingtalkId</code> from the event to target its reply.</li>
+<li><strong>Cross-subscription deduplication</strong>: when subscriptions overlap (e.g. both <code>at-me</code> and <code>all-direct</code>), events with the same <code>eventKind + messageId + actor</code> are injected only once within a 10-minute window.</li>
 </ul>
 <hr>
-<h2 id="Replying-to-DingTalk-send-dingtalk-message" class="article-heading"><a href="#Replying-to-DingTalk-send-dingtalk-message" class="headerlink" title="Replying to DingTalk (send_dingtalk_message)"></a>Replying to DingTalk (send_dingtalk_message)<a class="article-anchor" href="#Replying-to-DingTalk-send-dingtalk-message" aria-hidden="true"></a></h2><p>Reply is <strong>disabled by default</strong> (to prevent the agent from accidentally sending messages outward). The tool is only registered after explicit opt-in:</p>
-<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"DINGTALK_SEND_ENABLED"</span><span class="punctuation">:</span> <span class="string">"true"</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+<h2 id="Replying-to-DingTalk-send-dingtalk-message" class="article-heading"><a href="#Replying-to-DingTalk-send-dingtalk-message" class="headerlink" title="Replying to DingTalk (send_dingtalk_message)"></a>Replying to DingTalk (send_dingtalk_message)<a class="article-anchor" href="#Replying-to-DingTalk-send-dingtalk-message" aria-hidden="true"></a></h2><p>Reply is <strong>disabled by default</strong> (to prevent the agent from accidentally sending messages outward), but the tool is <strong>always registered</strong>. Enable it anytime via <code>DINGTALK_SEND_ENABLED=true</code> or <code>configure_dingtalk</code> — no MCP reconnect needed:</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"action"</span><span class="punctuation">:</span> <span class="string">"set"</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">"items"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"sendEnabled"</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
-<p>Tool parameters:</p>
+<p>Calling it while disabled returns <code>code=40001</code> with instructions to enable it. Tool parameters:</p>
 <table>
 <thead>
 <tr>
@@ -294,7 +396,7 @@ var _hmt = _hmt || [];
 <tbody><tr>
 <td><code>content</code></td>
 <td>Yes</td>
-<td>Reply text, 1–4000 characters after trimming</td>
+<td>Reply text, non-blank and at most 4000 characters</td>
 </tr>
 <tr>
 <td><code>conversationId</code></td>
@@ -307,7 +409,7 @@ var _hmt = _hmt || [];
 <td>User open ID, from the event meta</td>
 </tr>
 </tbody></table>
-<p>Exactly one of the two target parameters must be provided. The tool calls <code>dws chat +messages-send --as user</code> under the hood; whether a permission prompt appears depends on hawa-code’s own tool permission settings.</p>
+<p>Exactly one of the two target parameters must be provided. The tool calls <code>dws chat +messages-send --as user</code> under the hood, always using the global <code>dwsProfile</code> (independent of per-subscription <code>profile</code>); whether a permission prompt appears depends on hawa-code’s own tool permission settings.</p>
 <hr>
 <h2 id="Troubleshooting" class="article-heading"><a href="#Troubleshooting" class="headerlink" title="Troubleshooting"></a>Troubleshooting<a class="article-anchor" href="#Troubleshooting" aria-hidden="true"></a></h2><table>
 <thead>
@@ -317,20 +419,24 @@ var _hmt = _hmt || [];
 </tr>
 </thead>
 <tbody><tr>
-<td>Startup error <code>dws OAuth is not logged in</code></td>
-<td>Run <code>dws auth login</code> to complete OAuth; check <code>DWS_BIN</code> and <code>DWS_PROFILE</code></td>
+<td>Startup log shows <code>dws runtime check failed at startup</code> / <code>dws OAuth is not logged in</code></td>
+<td>The server stays alive. Run <code>dws auth login</code> (log in to each profile separately if using multiple), or call <code>configure_dingtalk check</code> to inspect <code>auth.profiles</code>, then fix <code>dwsBin</code> / <code>dwsProfile</code> / <code>subscriptions</code> with <code>set</code></td>
+</tr>
+<tr>
+<td>Startup fails immediately (<code>startup failed</code>)</td>
+<td>Check that <code>DINGTALK_SUBSCRIPTIONS</code> is a valid JSON array and that <code>channel.config.json</code> has no unknown or removed legacy top-level fields (such as <code>listenKind</code> or top-level <code>senderFilter</code>)</td>
 </tr>
 <tr>
 <td>No events arriving</td>
-<td>Check <code>LISTEN_KIND</code>, user/chat query conditions, and event types; <code>dingtalk listener ready</code> in the logs means the listener is ready</td>
+<td>Call <code>configure_dingtalk get</code> to verify <code>enabled</code>, <code>subscriptions</code>, <code>sources</code>, and each subscription’s <code>ready</code> state; check user/chat queries, <code>events</code>, and <code>senderFilter</code>; <code>dingtalk listener ready</code> with a <code>subscription</code> name in the logs means that source is ready</td>
 </tr>
 <tr>
 <td>Listener restarts frequently</td>
-<td>This is normal reconnect behavior (exponential backoff + dws subscription status check); if it keeps failing, inspect dws stderr with <code>LOG_LEVEL=debug</code></td>
+<td>This is normal reconnect and subscription-protection behavior (staggered startup + jittered exponential backoff + per-profile serialized <code>dws event status</code> checks); if it keeps failing, inspect dws stderr with <code>LOG_LEVEL=debug</code></td>
 </tr>
 <tr>
-<td><code>tools/list</code> has no reply tool</td>
-<td>Confirm <code>DINGTALK_SEND_ENABLED=true</code> and reconnect the MCP server</td>
+<td><code>send_dingtalk_message</code> returns <code>40001</code></td>
+<td>Reply is disabled; call <code>configure_dingtalk</code> with <code>set { "sendEnabled": true }</code> to enable it immediately</td>
 </tr>
 <tr>
 <td>No logs</td>
@@ -339,15 +445,16 @@ var _hmt = _hmt || [];
 </tbody></table>
 <hr>
 <h2 id="How-It-Works" class="article-heading"><a href="#How-It-Works" class="headerlink" title="How It Works"></a>How It Works<a class="article-anchor" href="#How-It-Works" aria-hidden="true"></a></h2><ul>
-<li><strong>No custom protocol</strong>: it reuses the <code>dws event +listen-im</code> long connection to subscribe to IM events. Subscription management and self-loop filtering are handled by dws; hawa-channel only consumes the NDJSON event stream from its stdout and normalizes the fields.</li>
-<li><strong>Delegated authentication</strong>: it uses the current user’s dws OAuth (open-source normal mode — no AppKey/AppSecret). hawa-channel never touches or stores any DingTalk secret; credentials are saved by dws itself under <code>~/.dws</code>.</li>
-<li><strong>Resilience</strong>: the process reconnects automatically with exponential backoff after exit. Before reconnecting it queries <code>dws event status</code> and respects dws’s subscription protection (no forced re-subscription during the cooldown window).</li>
+<li><strong>No custom protocol</strong>: each subscription reuses a <code>dws event +listen-im</code> long-lived child process. Subscription management and self-loop filtering are handled by dws; hawa-channel only consumes the NDJSON event stream from its stdout and normalizes the fields.</li>
+<li><strong>Multi-source orchestration</strong>: <code>DwsListenerManager</code> reconciles by subscription <code>name</code> (unchanged sources keep running, <code>senderFilter</code>-only changes hot-swap, changed sources restart immediately), staggers initial starts by 500 ms, applies jittered exponential backoff on reconnects, and serializes <code>dws event status</code> checks per profile before restarting — respecting dws subscription protection (no forced re-subscription during cooldown). Overlapping sources are deduplicated with a TTL-LRU cache keyed by <code>eventKind + messageId + actor</code>.</li>
+<li><strong>Self-healing config</strong>: <code>configure_dingtalk</code> runs schema and cross-field validation before atomically writing the config file and hot-applying it. Startup dws availability/login failures are downgraded to warnings so issues can be fixed inside the session.</li>
+<li><strong>Delegated authentication</strong>: it uses dws user OAuth (open-source normal mode — no AppKey/AppSecret), with optional per-subscription profiles. hawa-channel never touches or stores any DingTalk secret; credentials are saved by dws itself under <code>~/.dws</code>.</li>
 <li><strong>Unified egress</strong>: after normalization, everything is injected via the MCP notification <code>notifications/hawacode/channel</code> with <code>source=dingtalk</code>. Replies go in the reverse direction through the MCP tool calling dws — the whole path never touches a shell.</li>
 </ul>
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-11-26T16:20:35.713Z" itemprop="dateModified">Last updated: 2026-11-27</time>
+                <time class="article-footer-updated" datetime="2026-12-12T15:02:37.060Z" itemprop="dateModified">Last updated: 2026-12-12</time>
                 <a href="index.html" class="article-footer-next" title="Setup"><span>Next</span><i class="fa fa-chevron-right"></i></a>
               </footer>
               
@@ -356,7 +463,7 @@ var _hmt = _hmt || [];
           <aside id="article-toc" role="navigation">
             <div id="article-toc-inner">
               <strong class="sidebar-title">Contents</strong>
-              <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#What-It-Does"><span class="toc-text">What It Does</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Prerequisites"><span class="toc-text">Prerequisites</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Enabling"><span class="toc-text">Enabling</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Environment-Variables"><span class="toc-text">Environment Variables</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Listen-Scope-LISTEN-KIND"><span class="toc-text">Listen Scope (LISTEN_KIND)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Sender-Whitelist-SENDER-FILTER"><span class="toc-text">Sender Whitelist (SENDER_FILTER)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#What-the-Agent-Receives"><span class="toc-text">What the Agent Receives</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Replying-to-DingTalk-send-dingtalk-message"><span class="toc-text">Replying to DingTalk (send_dingtalk_message)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Troubleshooting"><span class="toc-text">Troubleshooting</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#How-It-Works"><span class="toc-text">How It Works</span></a></li></ol>
+              <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#What-It-Does"><span class="toc-text">What It Does</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Prerequisites"><span class="toc-text">Prerequisites</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Enabling"><span class="toc-text">Enabling</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Environment-Variables"><span class="toc-text">Environment Variables</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Subscriptions"><span class="toc-text">Subscriptions</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Sender-Whitelist-senderFilter"><span class="toc-text">Sender Whitelist (senderFilter)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Runtime-Self-Configuration-configure-dingtalk"><span class="toc-text">Runtime Self-Configuration (configure_dingtalk)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#What-the-Agent-Receives"><span class="toc-text">What the Agent Receives</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Replying-to-DingTalk-send-dingtalk-message"><span class="toc-text">Replying to DingTalk (send_dingtalk_message)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Troubleshooting"><span class="toc-text">Troubleshooting</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#How-It-Works"><span class="toc-text">How It Works</span></a></li></ol>
               <a href="#" id="article-toc-top">Back to Top</a>
             </div>
           </aside>
