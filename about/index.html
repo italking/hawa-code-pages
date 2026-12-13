@@ -46,16 +46,16 @@
   <!-- RSS -->
   <link rel="alternate" href="/atom.xml" title="Hawa Code" type="application/atom+xml">
   <!-- Open Graph -->
-  <meta name="description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.14 (2026-12-08)  hawa-ssh 新增私钥登录支持：hosts.json 可配置 privateKeyPath（支持 ~ 前缀展开），credentials 增加 passphrase 字段存储加密私钥口令，连接池按配置分流私钥&#x2F;密">
+  <meta name="description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.18 (2026-12-10 ~ 2026-12-13)  hawa-channel 支持钉钉 Agent 自助配置：新增 configure_dingtalk 工具与 channelRuntime，可在对话中完成钉钉监听与发送配置 hawa-channel">
 <meta property="og:type" content="website">
 <meta property="og:title" content="关于">
 <meta property="og:url" content="https://www.hawacode.com/about/">
 <meta property="og:site_name" content="Hawa Code">
-<meta property="og:description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.14 (2026-12-08)  hawa-ssh 新增私钥登录支持：hosts.json 可配置 privateKeyPath（支持 ~ 前缀展开），credentials 增加 passphrase 字段存储加密私钥口令，连接池按配置分流私钥&#x2F;密">
+<meta property="og:description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.18 (2026-12-10 ~ 2026-12-13)  hawa-channel 支持钉钉 Agent 自助配置：新增 configure_dingtalk 工具与 channelRuntime，可在对话中完成钉钉监听与发送配置 hawa-channel">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-12-08T14:06:57.517Z">
-<meta property="article:modified_time" content="2026-12-08T14:06:57.517Z">
+<meta property="article:published_time" content="2026-12-13T12:40:30.749Z">
+<meta property="article:modified_time" content="2026-12-13T12:40:30.749Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -129,6 +129,35 @@ var _hmt = _hmt || [];
 <p><strong>一个</strong>   是留给自己的底线</p>
 <h1 id="版本" class="article-heading"><a href="#版本" class="headerlink" title="版本"></a>版本<a class="article-anchor" href="#版本" aria-hidden="true"></a></h1><hr>
 <ul>
+<li><p>v2.9.18 (2026-12-10 ~ 2026-12-13)</p>
+<ul>
+<li>hawa-channel 支持钉钉 Agent 自助配置：新增 configure_dingtalk 工具与 channelRuntime，可在对话中完成钉钉监听与发送配置</li>
+<li>hawa-channel 支持钉钉多数据源订阅：新增 DwsListenerManager 按订阅 name 增量热更新、启动错峰、退避抖动、源级 senderFilter 热替换、跨源 TTL-LRU 去重与同 profile status 串行检查，支持通过 configure_dingtalk / channel.config.json / DINGTALK_SUBSCRIPTIONS 配置 1~20 个订阅源</li>
+<li>统一钉钉订阅配置模型：移除旧单源字段（DINGTALK_LISTEN_KIND 等）及回退兼容，单源与多源统一收敛为 subscriptions；配置文件支持空白容错，启动 dws 检查失败降级为 warn 以便通过 configure_dingtalk 自愈；@dahawa/hawa-channel 升级至 0.1.6</li>
+<li>MCP 工具支持通过 _meta 直接提供简要描述并优先于模型摘要，补充 SSH、钉钉工具元数据与缓存来源管理；hawa-channel 默认关闭 webhook 接收服务，避免未显式启用时强制要求密钥</li>
+<li>Hawa-Amessage 收编至 packages/hawa-amessage 嵌套 workspace：新增 publish:amessage 脚本支持构建并发布 Server 与 MCP 两个公开包；listAgents/getAgentProfile 标记为只读工具，local-mcp 补充 _meta 描述并迁移至 registerTool；server 改用 esbuild 打包为单文件产物</li>
+<li>codemode.cli 支持 CLI JSON 输出自动解析：退出码 0 且 stdout 为 JSON 对象/数组时（上限 5MB），在 30000 字符截断前自动解析返回（jsonrepair 兜底修复非标准 JSON），避免调用方重复解析</li>
+<li>修复 MCP OAuth 浏览器鉴权后不自动返回列表及凭证保存问题：交互式 OAuth 超时调整为 5 分钟（支持 oauthTimeout 配置），复用 SDK 标准刷新与回退授权流程；修复无 refresh_token 时不保存 access_token、刷新覆盖旧 refresh_token 及动态注册信息未及时落盘问题；支持 ESC 或关闭弹窗通过 AbortSignal 取消回调 Server 并释放端口，端口检查在无 IPv6 环境下回退 IPv4；鉴权成功自动返回列表并刷新工具</li>
+</ul>
+</li>
+<li><p>v2.9.17 (2026-12-10)</p>
+<ul>
+<li>优化归档占位符：tool_use 入参字段归档后保留原文前 20 个字符并追加 [archived <id>] 标记，替代原冗长英文提示文案，便于在上下文中快速识别被归档内容来源；非字符串字段记录错误并跳过</id></li>
+<li>同步简化系统提示词中归档占位符说明，新增 message-archiving-input-keep-window 与 self-configuration 开发方案文档</li>
+</ul>
+</li>
+<li><p>v2.9.16 (2026-12-09)</p>
+<ul>
+<li>升级 glob 依赖 13.0.6 → 15.0.3：消除全局安装时 npm 的 deprecated 安全警告（13.x 已停止维护且含已知漏洞），现有调用使用 v10+ 现代 Promise API，无需改动业务代码</li>
+</ul>
+</li>
+<li><p>v2.9.15 (2026-12-08)</p>
+<ul>
+<li>新增用户级 .mcp.json 配置支持：~/.hcode/.mcp.json 存放用户本人的跨项目 MCP 服务器配置，getMcprcConfig 合并用户级与项目级配置且项目级同名优先，兼容顶层 mcpServers 与直接服务器映射两种格式</li>
+<li>用户级服务器默认批准：getMcprcServerStatus 对用户级 .mcp.json 中的服务器默认 approved，项目级同名覆盖时需按项目级流程重新批准，用户级服务器仍可被项目拒绝</li>
+<li>新增 user-mcprc-config 测试：覆盖两级配置合并、同名覆盖优先级、默认批准与重新批准、项目拒绝等场景</li>
+</ul>
+</li>
 <li><p>v2.9.14 (2026-12-08)</p>
 <ul>
 <li>hawa-ssh 新增私钥登录支持：hosts.json 可配置 privateKeyPath（支持 ~ 前缀展开），credentials 增加 passphrase 字段存储加密私钥口令，连接池按配置分流私钥/密码认证，listHost 展示认证方式与私钥文件就绪状态</li>
@@ -1407,7 +1436,7 @@ var _hmt = _hmt || [];
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-12-08T14:06:57.517Z" itemprop="dateModified">上次更新：2026-12-08</time>
+                <time class="article-footer-updated" datetime="2026-12-13T12:40:30.749Z" itemprop="dateModified">上次更新：2026-12-13</time>
                 
               </footer>
               

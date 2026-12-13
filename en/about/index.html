@@ -54,8 +54,8 @@
 <meta property="og:description" content="Dahawa Life Plan  An intelligent programming assistant who understands you An intelligent assistant who understands you An assistant who understands you  One is the bottom line reserved for yourself V">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-12-08T14:07:02.420Z">
-<meta property="article:modified_time" content="2026-12-08T14:07:02.420Z">
+<meta property="article:published_time" content="2026-12-13T12:41:21.690Z">
+<meta property="article:modified_time" content="2026-12-13T12:41:21.690Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -129,6 +129,35 @@ var _hmt = _hmt || [];
 <p><strong>One</strong> is the bottom line reserved for yourself</p>
 <h1 id="Versions" class="article-heading"><a href="#Versions" class="headerlink" title="Versions"></a>Versions<a class="article-anchor" href="#Versions" aria-hidden="true"></a></h1><hr>
 <ul>
+<li><p>v2.9.18 (2026-12-10 ~ 2026-12-13)</p>
+<ul>
+<li>hawa-channel added self-service DingTalk agent configuration: introduced the configure_dingtalk tool and channelRuntime, allowing DingTalk listening and sending to be configured directly in conversation</li>
+<li>hawa-channel added multi-subscription DingTalk support: the new DwsListenerManager handles incremental hot updates by subscription name, staggered startup, backoff with jitter, per-source senderFilter hot-swapping, cross-source TTL-LRU deduplication, and serial status checks per profile; 1~20 subscriptions can be configured via configure_dingtalk, channel.config.json, or DINGTALK_SUBSCRIPTIONS</li>
+<li>Unified the DingTalk subscription config model: removed legacy single-source fields (such as DINGTALK_LISTEN_KIND) and fallback compatibility, converging single- and multi-source setups into subscriptions; config files tolerate blank values, and startup dws check failures degrade to warnings so configure_dingtalk can self-heal; @dahawa/hawa-channel bumped to 0.1.6</li>
+<li>MCP tools can now supply short descriptions directly via _meta, taking precedence over model-generated summaries, with metadata added for SSH and DingTalk tools plus cache-source tracking; hawa-channel’s webhook receiver is now disabled by default so secrets are not required unless explicitly enabled</li>
+<li>Hawa-Amessage moved into the nested workspace at packages/hawa-amessage: added the publish:amessage script to build and publish the Server and MCP packages; marked listAgents/getAgentProfile as read-only tools, added _meta descriptions to local-mcp tools and migrated them to registerTool, and bundled the server into a single file with esbuild</li>
+<li>codemode.cli now auto-parses CLI JSON output: when the exit code is 0 and stdout is a JSON object/array (up to 5MB), it is parsed before the 30,000-char truncation and returned directly (with jsonrepair fallback for non-standard JSON), saving callers from manual parsing</li>
+<li>Fixed MCP OAuth issues where the browser flow did not return to the server list automatically and credentials were not saved properly: interactive OAuth timeout raised to 5 minutes (configurable via oauthTimeout) and aligned with the SDK’s standard refresh/fallback flow; fixed missing access_token persistence when no refresh_token is present, refresh overwriting the old refresh_token, and delayed persistence of dynamic client registration; ESC or closing the dialog now cancels the callback server via AbortSignal and releases the port, with port checks falling back to IPv4 when IPv6 is unavailable; successful auth automatically returns to the list and refreshes tools</li>
+</ul>
+</li>
+<li><p>v2.9.17 (2026-12-10)</p>
+<ul>
+<li>Optimized archive placeholders: archived tool_use input fields now keep the first 20 characters of the original text followed by an [archived <id>] marker, replacing the verbose English hint so archived content sources are easy to spot in context; non-string fields log an error and are skipped</id></li>
+<li>Simplified the archive placeholder guidance in the system prompt, and added the message-archiving-input-keep-window and self-configuration design documents</li>
+</ul>
+</li>
+<li><p>v2.9.16 (2026-12-09)</p>
+<ul>
+<li>Upgraded the glob dependency from 13.0.6 to 15.0.3: eliminates npm deprecation security warnings on global installs (13.x is end-of-life with known vulnerabilities); existing calls already use the modern v10+ Promise API, requiring no business code changes</li>
+</ul>
+</li>
+<li><p>v2.9.15 (2026-12-08)</p>
+<ul>
+<li>Added user-level .mcp.json configuration support: ~/.hcode/.mcp.json stores cross-project MCP server configs for the user; getMcprcConfig merges user-level and project-level configs with project-level entries taking precedence on name conflicts, supporting both top-level mcpServers and direct server mappings</li>
+<li>User-level servers approved by default: getMcprcServerStatus marks servers in the user-level .mcp.json as approved by default; overriding a user-level server at the project level requires re-approval through the project-level flow, while project-level rejection still applies to user-level servers</li>
+<li>Added user-mcprc-config tests covering two-level config merging, override precedence, default approval and re-approval, and project-level rejection</li>
+</ul>
+</li>
 <li><p>v2.9.14 (2026-12-08)</p>
 <ul>
 <li>hawa-ssh added private key login support: hosts.json can configure privateKeyPath (supports ~ prefix expansion), credentials gained a passphrase field for storing encrypted private key passphrases, the connection pool routes between key/password authentication based on configuration, and listHost displays the auth type and private key file readiness</li>
@@ -877,6 +906,16 @@ var _hmt = _hmt || [];
 </li>
 </ul>
 </li>
+<li><p>v1.40.3 (2026-06-25)</p>
+<ul>
+<li>Unified tool loaded/unloaded prompts, adding collaboration guidance for MessageArchiving and Memo</li>
+</ul>
+</li>
+<li><p>v1.40.2 (2026-06-25)</p>
+<ul>
+<li>Moved the IDE prompt system reminder to the bottom to improve cache hit rates</li>
+</ul>
+</li>
 <li><p>v1.40.1 (2026-06-24)</p>
 <ul>
 <li>Unified lazy-loaded tool reminders to use tools parameter, optimized LSP prompt copy<ul>
@@ -1397,7 +1436,7 @@ var _hmt = _hmt || [];
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-12-08T14:07:02.420Z" itemprop="dateModified">Last updated: 2026-12-08</time>
+                <time class="article-footer-updated" datetime="2026-12-13T12:41:21.690Z" itemprop="dateModified">Last updated: 2026-12-13</time>
                 
               </footer>
               
