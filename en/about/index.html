@@ -54,8 +54,8 @@
 <meta property="og:description" content="Dahawa Life Plan  An intelligent programming assistant who understands you An intelligent assistant who understands you An assistant who understands you  One is the bottom line reserved for yourself V">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-12-13T12:41:21.690Z">
-<meta property="article:modified_time" content="2026-12-13T12:41:21.690Z">
+<meta property="article:published_time" content="2026-12-14T13:33:36.677Z">
+<meta property="article:modified_time" content="2026-12-14T13:33:36.677Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -129,6 +129,13 @@ var _hmt = _hmt || [];
 <p><strong>One</strong> is the bottom line reserved for yourself</p>
 <h1 id="Versions" class="article-heading"><a href="#Versions" class="headerlink" title="Versions"></a>Versions<a class="article-anchor" href="#Versions" aria-hidden="true"></a></h1><hr>
 <ul>
+<li><p>v2.9.19 (2026-12-13 ~ 2026-12-14)</p>
+<ul>
+<li>hawa-channel added per-subscription enable/disable support for DingTalk: subscriptions[] now accept an enabled field (default true); setting it to false keeps the config while pausing that dws listener process, and toggling it only affects that subscription; configure_dingtalk check and startup login checks skip profiles used only by disabled subscriptions, and overall listening=false when all subscriptions are disabled</li>
+<li>Clarified configure_dingtalk replace semantics: set merges top-level fields only, while subscriptions is always replaced as a whole list—call get to fetch the full list before modifying or toggling a single subscription and submit the entire list; synced the Chinese and English DingTalk help docs</li>
+<li>Optimized message ID generation: createProgressMessage progress messages and the inner message.id of synthetic assistant messages now use randomUUID placeholders instead of consuming session auto-increment IDs (each synthetic message now consumes only 1 auto-increment ID), with unit tests added for messageId and notebookService</li>
+</ul>
+</li>
 <li><p>v2.9.18 (2026-12-10 ~ 2026-12-13)</p>
 <ul>
 <li>hawa-channel added self-service DingTalk agent configuration: introduced the configure_dingtalk tool and channelRuntime, allowing DingTalk listening and sending to be configured directly in conversation</li>
@@ -1436,7 +1443,7 @@ var _hmt = _hmt || [];
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-12-13T12:41:21.690Z" itemprop="dateModified">Last updated: 2026-12-13</time>
+                <time class="article-footer-updated" datetime="2026-12-14T13:33:36.677Z" itemprop="dateModified">Last updated: 2026-12-14</time>
                 
               </footer>
               
