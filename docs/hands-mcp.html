@@ -46,16 +46,16 @@
   <!-- RSS -->
   <link rel="alternate" href="/atom.xml" title="Hawa Code" type="application/atom+xml">
   <!-- Open Graph -->
-  <meta name="description" content="hands 是 Hawa Code 的远程执行机制：把工具放入代码所在的沙箱中运行，将 模型推理流量 与 工具执行请求 完全解耦。模型的请求流量无需进入沙箱即可完成工具调用，因此在保留沙箱隔离的同时，能够完整保留工具能力。 工具通过 MCP 协议对外提供。你既可以直接使用 Hawa Code 内置的 MCP，也可以接入 Hawa Code 单独提供的 MCP 工具。下文介绍 hands MCP 的">
+  <meta name="description" content="Hands MCP@dahawa&#x2F;hawa-hands 是 Hawa Code 提供的独立 MCP 工具服务器，把常用的文件操作、代码搜索、Shell 命令执行和后台任务管理能力通过 MCP 协议提供给 AI 客户端使用。 你可以将它运行在本机供 Hawa Code 直接调用，也可以部署在远程服务器、容器或云端开发环境（如 GitHub Codespaces）中，让 AI 直接读写远程文件、执行远">
 <meta property="og:type" content="website">
 <meta property="og:title" content="hands mcp">
 <meta property="og:url" content="https://www.hawacode.com/docs/hands-mcp">
 <meta property="og:site_name" content="Hawa Code">
-<meta property="og:description" content="hands 是 Hawa Code 的远程执行机制：把工具放入代码所在的沙箱中运行，将 模型推理流量 与 工具执行请求 完全解耦。模型的请求流量无需进入沙箱即可完成工具调用，因此在保留沙箱隔离的同时，能够完整保留工具能力。 工具通过 MCP 协议对外提供。你既可以直接使用 Hawa Code 内置的 MCP，也可以接入 Hawa Code 单独提供的 MCP 工具。下文介绍 hands MCP 的">
+<meta property="og:description" content="Hands MCP@dahawa&#x2F;hawa-hands 是 Hawa Code 提供的独立 MCP 工具服务器，把常用的文件操作、代码搜索、Shell 命令执行和后台任务管理能力通过 MCP 协议提供给 AI 客户端使用。 你可以将它运行在本机供 Hawa Code 直接调用，也可以部署在远程服务器、容器或云端开发环境（如 GitHub Codespaces）中，让 AI 直接读写远程文件、执行远">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-06-15T15:36:58.309Z">
-<meta property="article:modified_time" content="2026-06-15T15:36:58.309Z">
+<meta property="article:published_time" content="2026-12-18T15:34:11.129Z">
+<meta property="article:modified_time" content="2026-12-18T15:34:11.129Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -120,69 +120,193 @@ var _hmt = _hmt || [];
                 <h1 class="article-title" itemprop="name">hands mcp</h1>
               </header>
               <div class="article-content" itemprop="articleBody">
-                <html><head></head><body><p><code>hands</code> 是 Hawa Code 的远程执行机制：把工具放入代码所在的沙箱中运行，将 <strong>模型推理流量</strong> 与 <strong>工具执行请求</strong> 完全解耦。模型的请求流量无需进入沙箱即可完成工具调用，因此在保留沙箱隔离的同时，能够完整保留工具能力。</p>
-<p>工具通过 MCP 协议对外提供。你既可以直接使用 Hawa Code 内置的 MCP，也可以接入 Hawa Code 单独提供的 MCP 工具。下文介绍 hands MCP 的使用方式。</p>
+                <html><head></head><body><h1 id="Hands-MCP" class="article-heading"><a href="#Hands-MCP" class="headerlink" title="Hands MCP"></a>Hands MCP<a class="article-anchor" href="#Hands-MCP" aria-hidden="true"></a></h1><p><code>@dahawa/hawa-hands</code> 是 Hawa Code 提供的独立 MCP 工具服务器，把常用的<strong>文件操作、代码搜索、Shell 命令执行和后台任务管理</strong>能力通过 MCP 协议提供给 AI 客户端使用。</p>
+<p>你可以将它运行在本机供 Hawa Code 直接调用，也可以部署在远程服务器、容器或云端开发环境（如 GitHub Codespaces）中，让 AI 直接读写远程文件、执行远程命令。</p>
+<p>主要用途：</p>
+<ul>
+<li><strong>远程 / 隔离环境操作</strong>：AI 客户端运行在本地，工具实际在远程机器或沙箱环境中执行。</li>
+<li><strong>独立复用工具集</strong>：任何支持 MCP 的客户端（包括 Hawa Code 的 <a href="/docs/code-mode.html">Code Mode</a>）都可以接入，获得与 Hawa Code 内置一致的文件与终端工具。</li>
+</ul>
+<p>环境要求：<strong>Node.js &gt;= 20</strong>。</p>
 <hr>
-<h2 id="启动-hands-mcp-服务" class="article-heading"><a href="#启动-hands-mcp-服务" class="headerlink" title="启动 hands mcp 服务"></a>启动 hands mcp 服务<a class="article-anchor" href="#启动-hands-mcp-服务" aria-hidden="true"></a></h2><p>在沙箱（或任意远程机器）中执行以下命令启动 hands 服务，启动成功后会输出可供客户端连接的 URL：</p>
-<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">npm i @dahawa/hawa-hands</span><br><span class="line"></span><br><span class="line">hawa-hands</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="启动服务" class="article-heading"><a href="#启动服务" class="headerlink" title="启动服务"></a>启动服务<a class="article-anchor" href="#启动服务" aria-hidden="true"></a></h2><p><code>hawa-hands</code> 支持两种运行模式：</p>
+<ul>
+<li><strong>HTTP 模式（默认）</strong>：作为独立服务运行，通过 HTTP 地址供客户端连接，适合远程部署或跨进程调用。</li>
+<li><strong>stdio 模式</strong>：由 MCP 客户端自动拉起子进程，通过标准输入输出通信，适合本机集成。</li>
+</ul>
+<h3 id="方式一：通过-npx-直接运行（推荐）" class="article-heading"><a href="#方式一：通过-npx-直接运行（推荐）" class="headerlink" title="方式一：通过 npx 直接运行（推荐）"></a>方式一：通过 npx 直接运行（推荐）<a class="article-anchor" href="#方式一：通过-npx-直接运行（推荐）" aria-hidden="true"></a></h3><p>无需安装，直接启动 HTTP 服务：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">npx -y @dahawa/hawa-hands</span><br></pre></td></tr></tbody></table></figure>
 
+<p>启动成功后终端会输出：</p>
+<figure class="highlight text"><table><tbody><tr><td class="code"><pre><span class="line">Hawa Hands MCP server running on http://localhost:3000/mcp</span><br><span class="line">WARNING: HTTP transport has no authentication. Only use behind a reverse proxy or in a secured setup.</span><br></pre></td></tr></tbody></table></figure>
+
+<p>指定端口或切换为 stdio 模式：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># 指定 HTTP 端口为 8080</span></span><br><span class="line">PORT=8080 npx -y @dahawa/hawa-hands</span><br><span class="line"></span><br><span class="line"><span class="comment"># 使用 stdio 模式（通常由客户端配置自动传入，无需手动执行）</span></span><br><span class="line">MCP_TRANSPORT=stdio npx -y @dahawa/hawa-hands</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="方式二：全局安装后运行" class="article-heading"><a href="#方式二：全局安装后运行" class="headerlink" title="方式二：全局安装后运行"></a>方式二：全局安装后运行<a class="article-anchor" href="#方式二：全局安装后运行" aria-hidden="true"></a></h3><figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">npm install -g @dahawa/hawa-hands</span><br><span class="line"></span><br><span class="line"><span class="comment"># 默认启动 HTTP 服务</span></span><br><span class="line">hawa-hands</span><br></pre></td></tr></tbody></table></figure>
+
+<blockquote>
+<p><strong>安全提示</strong>：HTTP 模式没有内置身份鉴权，请仅在受信网络、SSH 隧道或带鉴权的反向代理后使用，不要直接将端口暴露到公网。</p>
+</blockquote>
 <hr>
-<h2 id="客户端配置" class="article-heading"><a href="#客户端配置" class="headerlink" title="客户端配置"></a>客户端配置<a class="article-anchor" href="#客户端配置" aria-hidden="true"></a></h2><p>在 <a href="https://www.hawacode.com/">Hawa Code</a> 或其他支持 MCP 的客户端的 <code>.mcp.json</code> 中添加：</p>
+<h2 id="客户端配置" class="article-heading"><a href="#客户端配置" class="headerlink" title="客户端配置"></a>客户端配置<a class="article-anchor" href="#客户端配置" aria-hidden="true"></a></h2><h3 id="1-本地-stdio-接入（-mcp-json）" class="article-heading"><a href="#1-本地-stdio-接入（-mcp-json）" class="headerlink" title="1. 本地 stdio 接入（.mcp.json）"></a>1. 本地 stdio 接入（<code>.mcp.json</code>）<a class="article-anchor" href="#1-本地-stdio-接入（-mcp-json）" aria-hidden="true"></a></h3><p>在 Hawa Code 或其他支持 MCP 的客户端的 <code>.mcp.json</code> 中添加配置，客户端会在需要时自动启动 <code>hawa-hands</code>：</p>
+<p>使用 <code>npx</code> 运行：</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"hands"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"npx"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-hands"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"env"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">        <span class="attr">"MCP_TRANSPORT"</span><span class="punctuation">:</span> <span class="string">"stdio"</span></span><br><span class="line">      <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<blockquote>
+<p>如果客户端找不到 <code>npx</code> 或 <code>node</code>，可将 <code>command</code> 替换为 <code>which node</code>（Windows 为 <code>where node</code>）查到的绝对路径。</p>
+</blockquote>
+<h3 id="2-远程-HTTP-接入（-mcp-json）" class="article-heading"><a href="#2-远程-HTTP-接入（-mcp-json）" class="headerlink" title="2. 远程 HTTP 接入（.mcp.json）"></a>2. 远程 HTTP 接入（<code>.mcp.json</code>）<a class="article-anchor" href="#2-远程-HTTP-接入（-mcp-json）" aria-hidden="true"></a></h3><p>先在远程机器（或沙箱）中启动 <code>hawa-hands</code>，然后在客户端的 <code>.mcp.json</code> 中填写服务地址：</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"hands"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"type"</span><span class="punctuation">:</span> <span class="string">"http"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"url"</span><span class="punctuation">:</span> <span class="string">"http://localhost:3000/mcp"</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>如果部署在 Codespaces 等云端环境，将 <code>url</code> 替换为实际可访问的地址：</p>
 <figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"hands"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"type"</span><span class="punctuation">:</span> <span class="string">"http"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"url"</span><span class="punctuation">:</span> <span class="string">"https://&lt;your-codespaces-host&gt;-3000.app.github.dev/mcp"</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
 <blockquote>
-<p>实际 URL 以 hands 启动时输出的为准；若部署在 Codespaces 上，URL 在实例重启后可能变化，需要同步更新此处配置。</p>
+<p>实际地址以启动时输出的端口和当前环境域名为准；云端实例重启后若地址变化，需要同步更新此处的 <code>url</code>。</p>
 </blockquote>
+<h3 id="3-在-Code-Mode-中使用（-codemode-json）" class="article-heading"><a href="#3-在-Code-Mode-中使用（-codemode-json）" class="headerlink" title="3. 在 Code Mode 中使用（.codemode.json）"></a>3. 在 Code Mode 中使用（<code>.codemode.json</code>）<a class="article-anchor" href="#3-在-Code-Mode-中使用（-codemode-json）" aria-hidden="true"></a></h3><p>在全局配置 <code>~/.hcode/.codemode.json</code> 或项目根目录的 <code>.codemode.json</code> 中，按上述相同格式添加 <code>hawa-hands</code> 服务即可：</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"hands"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"npx"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-hands"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"env"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">        <span class="attr">"MCP_TRANSPORT"</span><span class="punctuation">:</span> <span class="string">"stdio"</span></span><br><span class="line">      <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>Hawa Code 会自动识别 <code>hawa-hands</code> 服务。无论配置中的键名是什么，在 Code Mode 中都会统一映射到 <code>codemode.hands</code> 命名空间下，例如：</p>
+<figure class="highlight js"><table><tbody><tr><td class="code"><pre><span class="line"><span class="title function_">async</span> () =&gt; {</span><br><span class="line">  <span class="keyword">const</span> { files } = <span class="keyword">await</span> codemode.<span class="property">hands</span>.<span class="title class_">Glob</span>({ <span class="attr">pattern</span>: <span class="string">"src/**/*.ts"</span> });</span><br><span class="line">  <span class="keyword">const</span> { result } = <span class="keyword">await</span> codemode.<span class="property">hands</span>.<span class="title class_">Bash</span>({ <span class="attr">command</span>: <span class="string">"git status"</span> });</span><br><span class="line">  <span class="keyword">return</span> { files, result };</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
 <hr>
-<h2 id="提供的-MCP-工具" class="article-heading"><a href="#提供的-MCP-工具" class="headerlink" title="提供的 MCP 工具"></a>提供的 MCP 工具<a class="article-anchor" href="#提供的-MCP-工具" aria-hidden="true"></a></h2><table>
+<h2 id="提供的-MCP-工具" class="article-heading"><a href="#提供的-MCP-工具" class="headerlink" title="提供的 MCP 工具"></a>提供的 MCP 工具<a class="article-anchor" href="#提供的-MCP-工具" aria-hidden="true"></a></h2><h3 id="文件与搜索工具" class="article-heading"><a href="#文件与搜索工具" class="headerlink" title="文件与搜索工具"></a>文件与搜索工具<a class="article-anchor" href="#文件与搜索工具" aria-hidden="true"></a></h3><table>
 <thead>
 <tr>
 <th>工具</th>
-<th>说明</th>
+<th>作用</th>
+<th>关键参数与说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Read</code></td>
+<td>读取文件内容</td>
+<td><code>file_path</code>（绝对路径）；支持 <code>offset</code> / <code>limit</code> 分段读取；支持文本（带行号）、图片（<code>.png</code>/<code>.jpg</code> 等）和 Jupyter Notebook（<code>.ipynb</code>）。超过 256KB 的文本文件需使用 <code>offset</code> / <code>limit</code> 分段读取</td>
+</tr>
+<tr>
+<td><code>Write</code></td>
+<td>写入或覆盖文件</td>
+<td><code>file_path</code>（绝对路径）、<code>content</code>；父目录不存在时会自动创建，已有文件会保留原编码与换行符风格</td>
+</tr>
+<tr>
+<td><code>Edit</code></td>
+<td>精确字符串替换</td>
+<td><code>file_path</code>、<code>old_string</code>、<code>new_string</code>；默认要求 <code>old_string</code> 在文件中唯一，否则需补充上下文或设置 <code>replace_all: true</code></td>
+</tr>
+<tr>
+<td><code>Glob</code></td>
+<td>按文件名模式查找文件</td>
+<td><code>pattern</code>（如 <code>**/*.ts</code>）、<code>path</code>（搜索目录）；按修改时间倒序返回，默认最多 100 条</td>
+</tr>
+<tr>
+<td><code>Grep</code></td>
+<td>基于 ripgrep 的内容搜索</td>
+<td><code>pattern</code>（正则）、<code>path</code>、<code>glob</code> / <code>type</code> 过滤、<code>output_mode</code>（<code>files_with_matches</code> / <code>content</code> / <code>count</code>），支持 <code>-A</code>/<code>-B</code>/<code>-C</code> 上下文与多行搜索</td>
+</tr>
+<tr>
+<td><code>NotebookEdit</code></td>
+<td>编辑 Jupyter Notebook 单元格</td>
+<td><code>notebook_path</code>、<code>cell_number</code>（从 0 开始）、<code>new_source</code>、<code>edit_mode</code>（<code>replace</code> / <code>insert</code> / <code>delete</code>）</td>
+</tr>
+</tbody></table>
+<h3 id="命令执行工具" class="article-heading"><a href="#命令执行工具" class="headerlink" title="命令执行工具"></a>命令执行工具<a class="article-anchor" href="#命令执行工具" aria-hidden="true"></a></h3><p><code>Bash</code> 与 <code>PowerShell</code> 互斥，服务会根据操作系统和环境变量只注册其中一个：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>作用</th>
+<th>关键参数与说明</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>Bash</code></td>
-<td>在远程机器执行 shell 命令，支持后台运行与超时控制</td>
+<td>执行 Bash 命令</td>
+<td><code>command</code>、<code>cwd</code>（工作目录）、<code>timeout</code>（毫秒，默认 120000，最大 600000）、<code>run_in_background</code>（是否后台运行）</td>
 </tr>
 <tr>
-<td><code>Read</code></td>
-<td>读取远程文件内容，支持 offset / limit 分段读取</td>
+<td><code>PowerShell</code></td>
+<td>执行 PowerShell 命令</td>
+<td>参数与 <code>Bash</code> 相同；以非交互模式运行，适合执行 git、npm、docker 及 PowerShell cmdlet</td>
 </tr>
+</tbody></table>
+<p>返回值统一为 <code>{ success, result }</code>：</p>
+<ul>
+<li>前台执行成功时，<code>success</code> 为 <code>true</code>；若标准输出是合法 JSON 则返回解析后的对象/数组，否则返回截断后的文本（最长保留尾部 30,000 字符）。</li>
+<li>前台执行失败（非 0 退出码、超时等）时，<code>success</code> 为 <code>false</code>，<code>result</code> 为错误信息。</li>
+<li>设置 <code>run_in_background: true</code> 时立即返回 <code>{ success: true, result: "&lt;task_id&gt;" }</code>，不会等待命令结束。</li>
+</ul>
+<h3 id="后台任务管理工具" class="article-heading"><a href="#后台任务管理工具" class="headerlink" title="后台任务管理工具"></a>后台任务管理工具<a class="article-anchor" href="#后台任务管理工具" aria-hidden="true"></a></h3><p>用于管理通过 <code>run_in_background: true</code> 启动的后台 Shell 命令：</p>
+<table>
+<thead>
 <tr>
-<td><code>Edit</code></td>
-<td>对远程文件做精确字符串替换</td>
+<th>工具</th>
+<th>作用</th>
+<th>关键参数与说明</th>
 </tr>
-<tr>
-<td><code>Write</code></td>
-<td>在远程文件系统写入或覆盖文件</td>
-</tr>
-<tr>
-<td><code>Glob</code></td>
-<td>按 glob 模式快速匹配文件路径</td>
-</tr>
-<tr>
-<td><code>Grep</code></td>
-<td>基于 ripgrep 的正则搜索，支持文件类型与上下文过滤</td>
-</tr>
-<tr>
-<td><code>NotebookEdit</code></td>
-<td>编辑远程 Jupyter Notebook 的单元格</td>
-</tr>
-<tr>
+</thead>
+<tbody><tr>
 <td><code>TaskOutput</code></td>
-<td>拉取后台任务（shell / agent）的实时输出</td>
+<td>查询后台任务输出</td>
+<td><code>task_id</code>；返回任务状态（<code>running</code> / <code>completed</code> / <code>failed</code> / <code>killed</code>）、退出码及累计的 <code>stdout</code> / <code>stderr</code></td>
 </tr>
 <tr>
 <td><code>TaskStop</code></td>
-<td>终止指定的后台任务</td>
+<td>终止后台任务</td>
+<td><code>task_id</code>；向对应进程发送终止信号</td>
+</tr>
+<tr>
+<td><code>TaskList</code></td>
+<td>列出所有后台任务</td>
+<td>无参数；返回当前服务进程跟踪的全部后台任务列表</td>
 </tr>
 </tbody></table>
 <hr>
+<h2 id="环境变量与使用说明" class="article-heading"><a href="#环境变量与使用说明" class="headerlink" title="环境变量与使用说明"></a>环境变量与使用说明<a class="article-anchor" href="#环境变量与使用说明" aria-hidden="true"></a></h2><h3 id="环境变量" class="article-heading"><a href="#环境变量" class="headerlink" title="环境变量"></a>环境变量<a class="article-anchor" href="#环境变量" aria-hidden="true"></a></h3><table>
+<thead>
+<tr>
+<th>变量名</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MCP_TRANSPORT</code></td>
+<td><code>http</code></td>
+<td>传输方式：<code>http</code> 或 <code>stdio</code></td>
+</tr>
+<tr>
+<td><code>PORT</code></td>
+<td><code>3000</code></td>
+<td>HTTP 模式下的监听端口，服务路径固定为 <code>/mcp</code></td>
+</tr>
+<tr>
+<td><code>HAWA_CODE_POWER_SHELL_ENABLE</code></td>
+<td>未设置</td>
+<td>仅影响 Windows：<code>true</code>/<code>1</code> 强制使用 <code>PowerShell</code>；<code>false</code>/<code>0</code> 强制使用 <code>Bash</code></td>
+</tr>
+<tr>
+<td><code>HAWA_CODE_GIT_BASH_PATH</code></td>
+<td>未设置</td>
+<td>仅影响 Windows：配置后（且未强制开启 PowerShell）使用 <code>Bash</code></td>
+</tr>
+</tbody></table>
+<h3 id="Shell-工具选择规则" class="article-heading"><a href="#Shell-工具选择规则" class="headerlink" title="Shell 工具选择规则"></a>Shell 工具选择规则<a class="article-anchor" href="#Shell-工具选择规则" aria-hidden="true"></a></h3><ul>
+<li><strong>Linux / macOS</strong>：固定注册 <code>Bash</code>。</li>
+<li><strong>Windows</strong>：默认注册 <code>PowerShell</code>（需能找到 <code>powershell.exe</code> 或 <code>pwsh</code>）；若设置了 <code>HAWA_CODE_GIT_BASH_PATH</code>、<code>HAWA_CODE_POWER_SHELL_ENABLE=false</code>，或系统中没有可用的 PowerShell，则注册 <code>Bash</code>。</li>
+<li>Windows 下使用 <code>Bash</code> 时，需确保系统已安装 Git Bash 或 WSL，且 <code>bash</code> 可在 <code>PATH</code> 中解析。</li>
+</ul>
+<h3 id="注意事项" class="article-heading"><a href="#注意事项" class="headerlink" title="注意事项"></a>注意事项<a class="article-anchor" href="#注意事项" aria-hidden="true"></a></h3><ul>
+<li><strong>工作目录</strong>：文件类工具请传入绝对路径；命令类工具默认在 <code>hawa-hands</code> 进程启动时的工作目录执行，可通过 <code>cwd</code> 参数指定。</li>
+<li><strong>安全限制</strong>：<code>Bash</code> 会拦截 <code>curl</code>、<code>wget</code>、<code>nc</code> 及浏览器等命令；<code>PowerShell</code> 会拦截嵌套 Shell、<code>cmd</code>、<code>start</code>、<code>iex</code> 等命令。</li>
+<li><strong>任务生命周期</strong>：后台任务仅保存在当前 <code>hawa-hands</code> 进程内存中，服务停止或重启后任务记录会丢失。</li>
+<li><strong>与内置 <code>hcode hands</code> 的区别</strong>：<code>hcode hands</code> 是 Hawa Code CLI 内置命令（额外包含 <code>LSP</code> 工具）；<code>@dahawa/hawa-hands</code> 是可独立安装和部署的 npm 包，不包含 <code>LSP</code> 工具。</li>
+</ul>
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-06-15T15:36:58.309Z" itemprop="dateModified">上次更新：2026-06-15</time>
+                <time class="article-footer-updated" datetime="2026-12-18T15:34:11.129Z" itemprop="dateModified">上次更新：2026-12-18</time>
                 <a href="hands.html" class="article-footer-prev" title="hands"><i class="fa fa-chevron-left"></i><span>上一页</span></a><a href="sqlite.html" class="article-footer-next" title="SQLite"><span>下一页</span><i class="fa fa-chevron-right"></i></a>
               </footer>
               
@@ -191,7 +315,7 @@ var _hmt = _hmt || [];
           <aside id="article-toc" role="navigation">
             <div id="article-toc-inner">
               <strong class="sidebar-title">目录</strong>
-              <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8-hands-mcp-%E6%9C%8D%E5%8A%A1"><span class="toc-text">启动 hands mcp 服务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%85%8D%E7%BD%AE"><span class="toc-text">客户端配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E4%BE%9B%E7%9A%84-MCP-%E5%B7%A5%E5%85%B7"><span class="toc-text">提供的 MCP 工具</span></a></li></ol>
+              <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Hands-MCP"><span class="toc-text">Hands MCP</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E6%9C%8D%E5%8A%A1"><span class="toc-text">启动服务</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F%E4%B8%80%EF%BC%9A%E9%80%9A%E8%BF%87-npx-%E7%9B%B4%E6%8E%A5%E8%BF%90%E8%A1%8C%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89"><span class="toc-text">方式一：通过 npx 直接运行（推荐）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F%E4%BA%8C%EF%BC%9A%E5%85%A8%E5%B1%80%E5%AE%89%E8%A3%85%E5%90%8E%E8%BF%90%E8%A1%8C"><span class="toc-text">方式二：全局安装后运行</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%85%8D%E7%BD%AE"><span class="toc-text">客户端配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%9C%AC%E5%9C%B0-stdio-%E6%8E%A5%E5%85%A5%EF%BC%88-mcp-json%EF%BC%89"><span class="toc-text">1. 本地 stdio 接入（.mcp.json）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E8%BF%9C%E7%A8%8B-HTTP-%E6%8E%A5%E5%85%A5%EF%BC%88-mcp-json%EF%BC%89"><span class="toc-text">2. 远程 HTTP 接入（.mcp.json）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9C%A8-Code-Mode-%E4%B8%AD%E4%BD%BF%E7%94%A8%EF%BC%88-codemode-json%EF%BC%89"><span class="toc-text">3. 在 Code Mode 中使用（.codemode.json）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E4%BE%9B%E7%9A%84-MCP-%E5%B7%A5%E5%85%B7"><span class="toc-text">提供的 MCP 工具</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E4%B8%8E%E6%90%9C%E7%B4%A2%E5%B7%A5%E5%85%B7"><span class="toc-text">文件与搜索工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E4%BB%A4%E6%89%A7%E8%A1%8C%E5%B7%A5%E5%85%B7"><span class="toc-text">命令执行工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%8E%E5%8F%B0%E4%BB%BB%E5%8A%A1%E7%AE%A1%E7%90%86%E5%B7%A5%E5%85%B7"><span class="toc-text">后台任务管理工具</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E"><span class="toc-text">环境变量与使用说明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="toc-text">环境变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Shell-%E5%B7%A5%E5%85%B7%E9%80%89%E6%8B%A9%E8%A7%84%E5%88%99"><span class="toc-text">Shell 工具选择规则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">注意事项</span></a></li></ol></li></ol></li></ol>
               <a href="#" id="article-toc-top">回到顶部</a>
             </div>
           </aside>

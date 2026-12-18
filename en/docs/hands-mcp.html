@@ -46,16 +46,16 @@
   <!-- RSS -->
   <link rel="alternate" href="/atom.xml" title="Hawa Code" type="application/atom+xml">
   <!-- Open Graph -->
-  <meta name="description" content="hands is Hawa Code’s remote execution mechanism: it runs tools inside the same sandbox as your code, fully decoupling model inference traffic from tool execution requests. Model traffic never has to e">
+  <meta name="description" content="Hands MCP@dahawa&#x2F;hawa-hands is a standalone MCP tool server provided by Hawa Code. It exposes common file operations, code search, shell command execution, and background task management capabilities">
 <meta property="og:type" content="website">
 <meta property="og:title" content="hands mcp">
 <meta property="og:url" content="https://www.hawacode.com/en/docs/hands-mcp">
 <meta property="og:site_name" content="Hawa Code">
-<meta property="og:description" content="hands is Hawa Code’s remote execution mechanism: it runs tools inside the same sandbox as your code, fully decoupling model inference traffic from tool execution requests. Model traffic never has to e">
+<meta property="og:description" content="Hands MCP@dahawa&#x2F;hawa-hands is a standalone MCP tool server provided by Hawa Code. It exposes common file operations, code search, shell command execution, and background task management capabilities">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-06-15T15:36:58.315Z">
-<meta property="article:modified_time" content="2026-06-15T15:36:58.315Z">
+<meta property="article:published_time" content="2026-12-18T15:35:24.497Z">
+<meta property="article:modified_time" content="2026-12-18T15:35:24.497Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -120,69 +120,193 @@ var _hmt = _hmt || [];
                 <h1 class="article-title" itemprop="name">hands mcp</h1>
               </header>
               <div class="article-content" itemprop="articleBody">
-                <html><head></head><body><p><code>hands</code> is Hawa Code’s remote execution mechanism: it runs tools inside the same sandbox as your code, fully decoupling <strong>model inference traffic</strong> from <strong>tool execution requests</strong>. Model traffic never has to enter the sandbox to invoke tools, so the sandbox stays isolated while the full toolset remains available.</p>
-<p>Tools are exposed over the MCP protocol. You can either use the MCP that ships with Hawa Code directly, or plug in the standalone MCP tools that Hawa Code provides separately. The rest of this page covers how to use the hands MCP.</p>
+                <html><head></head><body><h1 id="Hands-MCP" class="article-heading"><a href="#Hands-MCP" class="headerlink" title="Hands MCP"></a>Hands MCP<a class="article-anchor" href="#Hands-MCP" aria-hidden="true"></a></h1><p><code>@dahawa/hawa-hands</code> is a standalone MCP tool server provided by Hawa Code. It exposes common <strong>file operations, code search, shell command execution, and background task management</strong> capabilities to AI clients over the MCP protocol.</p>
+<p>You can run it locally for Hawa Code to call directly, or deploy it on a remote server, container, or cloud development environment (such as GitHub Codespaces) so the AI can read and write remote files and run remote commands.</p>
+<p>Key use cases:</p>
+<ul>
+<li><strong>Remote / isolated environment operations</strong>: The AI client runs locally while tools execute on a remote machine or inside a sandbox.</li>
+<li><strong>Reusable standalone toolset</strong>: Any MCP-compatible client (including Hawa Code’s <a href="/en/docs/code-mode.html">Code Mode</a>) can connect and use the same file and terminal tools as Hawa Code’s built-in ones.</li>
+</ul>
+<p>Requirement: <strong>Node.js &gt;= 20</strong>.</p>
 <hr>
-<h2 id="Start-the-hands-mcp-service" class="article-heading"><a href="#Start-the-hands-mcp-service" class="headerlink" title="Start the hands mcp service"></a>Start the hands mcp service<a class="article-anchor" href="#Start-the-hands-mcp-service" aria-hidden="true"></a></h2><p>Run the following commands inside the sandbox (or on any remote machine) to start the hands service. On success, it prints a URL that clients can connect to:</p>
-<figure class="highlight plaintext"><table><tbody><tr><td class="code"><pre><span class="line">npm i @dahawa/hawa-hands</span><br><span class="line"></span><br><span class="line">hawa-hands</span><br></pre></td></tr></tbody></table></figure>
+<h2 id="Starting-the-Server" class="article-heading"><a href="#Starting-the-Server" class="headerlink" title="Starting the Server"></a>Starting the Server<a class="article-anchor" href="#Starting-the-Server" aria-hidden="true"></a></h2><p><code>hawa-hands</code> supports two transport modes:</p>
+<ul>
+<li><strong>HTTP mode (default)</strong>: Runs as a standalone service and accepts client connections over HTTP. Suitable for remote deployment or cross-process calls.</li>
+<li><strong>stdio mode</strong>: Launched automatically as a subprocess by the MCP client and communicates over standard input/output. Suitable for local integration.</li>
+</ul>
+<h3 id="Option-1-Run-directly-with-npx-Recommended" class="article-heading"><a href="#Option-1-Run-directly-with-npx-Recommended" class="headerlink" title="Option 1: Run directly with npx (Recommended)"></a>Option 1: Run directly with npx (Recommended)<a class="article-anchor" href="#Option-1-Run-directly-with-npx-Recommended" aria-hidden="true"></a></h3><p>No installation required—start the HTTP service directly:</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">npx -y @dahawa/hawa-hands</span><br></pre></td></tr></tbody></table></figure>
 
+<p>Once started, the terminal prints:</p>
+<figure class="highlight text"><table><tbody><tr><td class="code"><pre><span class="line">Hawa Hands MCP server running on http://localhost:3000/mcp</span><br><span class="line">WARNING: HTTP transport has no authentication. Only use behind a reverse proxy or in a secured setup.</span><br></pre></td></tr></tbody></table></figure>
+
+<p>To specify a port or switch to stdio mode:</p>
+<figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line"><span class="comment"># Listen on HTTP port 8080</span></span><br><span class="line">PORT=8080 npx -y @dahawa/hawa-hands</span><br><span class="line"></span><br><span class="line"><span class="comment"># Use stdio mode (normally passed automatically by the client config; no need to run manually)</span></span><br><span class="line">MCP_TRANSPORT=stdio npx -y @dahawa/hawa-hands</span><br></pre></td></tr></tbody></table></figure>
+
+<h3 id="Option-2-Install-globally-and-run" class="article-heading"><a href="#Option-2-Install-globally-and-run" class="headerlink" title="Option 2: Install globally and run"></a>Option 2: Install globally and run<a class="article-anchor" href="#Option-2-Install-globally-and-run" aria-hidden="true"></a></h3><figure class="highlight bash"><table><tbody><tr><td class="code"><pre><span class="line">npm install -g @dahawa/hawa-hands</span><br><span class="line"></span><br><span class="line"><span class="comment"># Starts the HTTP service by default</span></span><br><span class="line">hawa-hands</span><br></pre></td></tr></tbody></table></figure>
+
+<blockquote>
+<p><strong>Security note</strong>: HTTP mode has no built-in authentication. Only use it on a trusted network, over an SSH tunnel, or behind an authenticating reverse proxy—never expose the port directly to the public internet.</p>
+</blockquote>
 <hr>
-<h2 id="Client-configuration" class="article-heading"><a href="#Client-configuration" class="headerlink" title="Client configuration"></a>Client configuration<a class="article-anchor" href="#Client-configuration" aria-hidden="true"></a></h2><p>Add the following to <code>.mcp.json</code> in <a href="https://www.hawacode.com/">Hawa Code</a> or any other MCP-compatible client:</p>
+<h2 id="Client-Configuration" class="article-heading"><a href="#Client-Configuration" class="headerlink" title="Client Configuration"></a>Client Configuration<a class="article-anchor" href="#Client-Configuration" aria-hidden="true"></a></h2><h3 id="1-Local-stdio-setup-mcp-json" class="article-heading"><a href="#1-Local-stdio-setup-mcp-json" class="headerlink" title="1. Local stdio setup (.mcp.json)"></a>1. Local stdio setup (<code>.mcp.json</code>)<a class="article-anchor" href="#1-Local-stdio-setup-mcp-json" aria-hidden="true"></a></h3><p>Add the following configuration to <code>.mcp.json</code> in Hawa Code or any other MCP-compatible client. The client will start <code>hawa-hands</code> automatically when needed:</p>
+<p>Run with <code>npx</code>:</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"hands"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"npx"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-hands"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"env"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">        <span class="attr">"MCP_TRANSPORT"</span><span class="punctuation">:</span> <span class="string">"stdio"</span></span><br><span class="line">      <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<blockquote>
+<p>If the client cannot find <code>npx</code> or <code>node</code>, replace <code>command</code> with the absolute path returned by <code>which node</code> (or <code>where node</code> on Windows).</p>
+</blockquote>
+<h3 id="2-Remote-HTTP-setup-mcp-json" class="article-heading"><a href="#2-Remote-HTTP-setup-mcp-json" class="headerlink" title="2. Remote HTTP setup (.mcp.json)"></a>2. Remote HTTP setup (<code>.mcp.json</code>)<a class="article-anchor" href="#2-Remote-HTTP-setup-mcp-json" aria-hidden="true"></a></h3><p>Start <code>hawa-hands</code> on the remote machine (or sandbox) first, then set the service URL in your client’s <code>.mcp.json</code>:</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"hands"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"type"</span><span class="punctuation">:</span> <span class="string">"http"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"url"</span><span class="punctuation">:</span> <span class="string">"http://localhost:3000/mcp"</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>If deployed in a cloud environment such as Codespaces, replace <code>url</code> with the actual accessible address:</p>
 <figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"hands"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"type"</span><span class="punctuation">:</span> <span class="string">"http"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"url"</span><span class="punctuation">:</span> <span class="string">"https://&lt;your-codespaces-host&gt;-3000.app.github.dev/mcp"</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
 
 <blockquote>
-<p>Use the URL actually printed when <code>hands</code> starts; on Codespaces the URL can change after a restart, so remember to update this entry accordingly.</p>
+<p>Use the port printed at startup and your environment’s actual domain. If the address changes after a cloud instance restarts, update <code>url</code> accordingly.</p>
 </blockquote>
+<h3 id="3-Using-in-Code-Mode-codemode-json" class="article-heading"><a href="#3-Using-in-Code-Mode-codemode-json" class="headerlink" title="3. Using in Code Mode (.codemode.json)"></a>3. Using in Code Mode (<code>.codemode.json</code>)<a class="article-anchor" href="#3-Using-in-Code-Mode-codemode-json" aria-hidden="true"></a></h3><p>Add the <code>hawa-hands</code> server in the same format to the global <code>~/.hcode/.codemode.json</code> or the project-root <code>.codemode.json</code>:</p>
+<figure class="highlight json"><table><tbody><tr><td class="code"><pre><span class="line"><span class="punctuation">{</span></span><br><span class="line">  <span class="attr">"mcpServers"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">    <span class="attr">"hands"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">      <span class="attr">"command"</span><span class="punctuation">:</span> <span class="string">"npx"</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"args"</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">"-y"</span><span class="punctuation">,</span> <span class="string">"@dahawa/hawa-hands"</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">"env"</span><span class="punctuation">:</span> <span class="punctuation">{</span></span><br><span class="line">        <span class="attr">"MCP_TRANSPORT"</span><span class="punctuation">:</span> <span class="string">"stdio"</span></span><br><span class="line">      <span class="punctuation">}</span></span><br><span class="line">    <span class="punctuation">}</span></span><br><span class="line">  <span class="punctuation">}</span></span><br><span class="line"><span class="punctuation">}</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>Hawa Code automatically detects <code>hawa-hands</code> servers. Regardless of the key name in your config, it is always mapped to the <code>codemode.hands</code> namespace in Code Mode, for example:</p>
+<figure class="highlight js"><table><tbody><tr><td class="code"><pre><span class="line"><span class="title function_">async</span> () =&gt; {</span><br><span class="line">  <span class="keyword">const</span> { files } = <span class="keyword">await</span> codemode.<span class="property">hands</span>.<span class="title class_">Glob</span>({ <span class="attr">pattern</span>: <span class="string">"src/**/*.ts"</span> });</span><br><span class="line">  <span class="keyword">const</span> { result } = <span class="keyword">await</span> codemode.<span class="property">hands</span>.<span class="title class_">Bash</span>({ <span class="attr">command</span>: <span class="string">"git status"</span> });</span><br><span class="line">  <span class="keyword">return</span> { files, result };</span><br><span class="line">}</span><br></pre></td></tr></tbody></table></figure>
+
 <hr>
-<h2 id="Provided-MCP-tools" class="article-heading"><a href="#Provided-MCP-tools" class="headerlink" title="Provided MCP tools"></a>Provided MCP tools<a class="article-anchor" href="#Provided-MCP-tools" aria-hidden="true"></a></h2><table>
+<h2 id="Provided-MCP-Tools" class="article-heading"><a href="#Provided-MCP-Tools" class="headerlink" title="Provided MCP Tools"></a>Provided MCP Tools<a class="article-anchor" href="#Provided-MCP-Tools" aria-hidden="true"></a></h2><h3 id="File-and-search-tools" class="article-heading"><a href="#File-and-search-tools" class="headerlink" title="File and search tools"></a>File and search tools<a class="article-anchor" href="#File-and-search-tools" aria-hidden="true"></a></h3><table>
 <thead>
 <tr>
 <th>Tool</th>
-<th>Description</th>
+<th>Purpose</th>
+<th>Key parameters and notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Read</code></td>
+<td>Read file contents</td>
+<td><code>file_path</code> (absolute path); supports chunked reads with <code>offset</code> / <code>limit</code>; supports text (with line numbers), images (<code>.png</code>, <code>.jpg</code>, etc.), and Jupyter notebooks (<code>.ipynb</code>). Text files larger than 256KB must be read in chunks using <code>offset</code> / <code>limit</code></td>
+</tr>
+<tr>
+<td><code>Write</code></td>
+<td>Write or overwrite a file</td>
+<td><code>file_path</code> (absolute path), <code>content</code>; creates missing parent directories automatically and preserves the existing encoding and line-ending style when overwriting a file</td>
+</tr>
+<tr>
+<td><code>Edit</code></td>
+<td>Exact string replacement</td>
+<td><code>file_path</code>, <code>old_string</code>, <code>new_string</code>; requires <code>old_string</code> to be unique by default—add more surrounding context or set <code>replace_all: true</code></td>
+</tr>
+<tr>
+<td><code>Glob</code></td>
+<td>Find files by name pattern</td>
+<td><code>pattern</code> (e.g. <code>**/*.ts</code>), <code>path</code> (search directory); returns matches sorted by modification time (newest first), up to 100 by default</td>
+</tr>
+<tr>
+<td><code>Grep</code></td>
+<td>Ripgrep-based content search</td>
+<td><code>pattern</code> (regex), <code>path</code>, <code>glob</code> / <code>type</code> filters, <code>output_mode</code> (<code>files_with_matches</code> / <code>content</code> / <code>count</code>), supports <code>-A</code>/<code>-B</code>/<code>-C</code> context and multiline search</td>
+</tr>
+<tr>
+<td><code>NotebookEdit</code></td>
+<td>Edit Jupyter notebook cells</td>
+<td><code>notebook_path</code>, <code>cell_number</code> (0-based), <code>new_source</code>, <code>edit_mode</code> (<code>replace</code> / <code>insert</code> / <code>delete</code>)</td>
+</tr>
+</tbody></table>
+<h3 id="Command-execution-tools" class="article-heading"><a href="#Command-execution-tools" class="headerlink" title="Command execution tools"></a>Command execution tools<a class="article-anchor" href="#Command-execution-tools" aria-hidden="true"></a></h3><p><code>Bash</code> and <code>PowerShell</code> are mutually exclusive—the server registers only one based on the operating system and environment variables:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Key parameters and notes</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>Bash</code></td>
-<td>Run shell commands on the remote machine, with background execution and timeout control</td>
+<td>Run Bash commands</td>
+<td><code>command</code>, <code>cwd</code> (working directory), <code>timeout</code> (ms, default 120000, max 600000), <code>run_in_background</code> (whether to run in background)</td>
 </tr>
 <tr>
-<td><code>Read</code></td>
-<td>Read remote file contents, with <code>offset</code> / <code>limit</code> for chunked reads</td>
+<td><code>PowerShell</code></td>
+<td>Run PowerShell commands</td>
+<td>Same parameters as <code>Bash</code>; runs non-interactively, suitable for git, npm, docker, and PowerShell cmdlets</td>
 </tr>
+</tbody></table>
+<p>Both return <code>{ success, result }</code>:</p>
+<ul>
+<li>On foreground success, <code>success</code> is <code>true</code>. If stdout is valid JSON, the parsed object/array is returned; otherwise the truncated text is returned (keeping up to the last 30,000 characters).</li>
+<li>On foreground failure (non-zero exit code, timeout, etc.), <code>success</code> is <code>false</code> and <code>result</code> contains the error message.</li>
+<li>With <code>run_in_background: true</code>, it immediately returns <code>{ success: true, result: "&lt;task_id&gt;" }</code> without waiting for the command to finish.</li>
+</ul>
+<h3 id="Background-task-management-tools" class="article-heading"><a href="#Background-task-management-tools" class="headerlink" title="Background task management tools"></a>Background task management tools<a class="article-anchor" href="#Background-task-management-tools" aria-hidden="true"></a></h3><p>Used to manage background shell commands started with <code>run_in_background: true</code>:</p>
+<table>
+<thead>
 <tr>
-<td><code>Edit</code></td>
-<td>Perform exact string replacements in remote files</td>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Key parameters and notes</th>
 </tr>
-<tr>
-<td><code>Write</code></td>
-<td>Write or overwrite files on the remote filesystem</td>
-</tr>
-<tr>
-<td><code>Glob</code></td>
-<td>Fast file path matching using glob patterns</td>
-</tr>
-<tr>
-<td><code>Grep</code></td>
-<td>Ripgrep-based regex search with file-type and context filters</td>
-</tr>
-<tr>
-<td><code>NotebookEdit</code></td>
-<td>Edit a single cell of a remote Jupyter notebook</td>
-</tr>
-<tr>
+</thead>
+<tbody><tr>
 <td><code>TaskOutput</code></td>
-<td>Stream live output of a background task (shell / agent)</td>
+<td>Query background task output</td>
+<td><code>task_id</code>; returns task status (<code>running</code> / <code>completed</code> / <code>failed</code> / <code>killed</code>), exit code, and accumulated <code>stdout</code> / <code>stderr</code></td>
 </tr>
 <tr>
 <td><code>TaskStop</code></td>
-<td>Terminate a specified background task</td>
+<td>Terminate a background task</td>
+<td><code>task_id</code>; sends a termination signal to the corresponding process</td>
+</tr>
+<tr>
+<td><code>TaskList</code></td>
+<td>List all background tasks</td>
+<td>No parameters; returns all background tasks tracked by the current server process</td>
 </tr>
 </tbody></table>
 <hr>
+<h2 id="Environment-Variables-and-Usage-Notes" class="article-heading"><a href="#Environment-Variables-and-Usage-Notes" class="headerlink" title="Environment Variables and Usage Notes"></a>Environment Variables and Usage Notes<a class="article-anchor" href="#Environment-Variables-and-Usage-Notes" aria-hidden="true"></a></h2><h3 id="Environment-variables" class="article-heading"><a href="#Environment-variables" class="headerlink" title="Environment variables"></a>Environment variables<a class="article-anchor" href="#Environment-variables" aria-hidden="true"></a></h3><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MCP_TRANSPORT</code></td>
+<td><code>http</code></td>
+<td>Transport mode: <code>http</code> or <code>stdio</code></td>
+</tr>
+<tr>
+<td><code>PORT</code></td>
+<td><code>3000</code></td>
+<td>Listening port in HTTP mode; the service path is fixed at <code>/mcp</code></td>
+</tr>
+<tr>
+<td><code>HAWA_CODE_POWER_SHELL_ENABLE</code></td>
+<td>Unset</td>
+<td>Windows only: <code>true</code>/<code>1</code> forces <code>PowerShell</code>; <code>false</code>/<code>0</code> forces <code>Bash</code></td>
+</tr>
+<tr>
+<td><code>HAWA_CODE_GIT_BASH_PATH</code></td>
+<td>Unset</td>
+<td>Windows only: when set (and PowerShell is not forced), uses <code>Bash</code></td>
+</tr>
+</tbody></table>
+<h3 id="Shell-tool-selection-rules" class="article-heading"><a href="#Shell-tool-selection-rules" class="headerlink" title="Shell tool selection rules"></a>Shell tool selection rules<a class="article-anchor" href="#Shell-tool-selection-rules" aria-hidden="true"></a></h3><ul>
+<li><strong>Linux / macOS</strong>: Always registers <code>Bash</code>.</li>
+<li><strong>Windows</strong>: Registers <code>PowerShell</code> by default (requires <code>powershell.exe</code> or <code>pwsh</code> to be available). Registers <code>Bash</code> if <code>HAWA_CODE_GIT_BASH_PATH</code> or <code>HAWA_CODE_POWER_SHELL_ENABLE=false</code> is set, or if no PowerShell is available.</li>
+<li>When using <code>Bash</code> on Windows, make sure Git Bash or WSL is installed and <code>bash</code> can be resolved from <code>PATH</code>.</li>
+</ul>
+<h3 id="Notes" class="article-heading"><a href="#Notes" class="headerlink" title="Notes"></a>Notes<a class="article-anchor" href="#Notes" aria-hidden="true"></a></h3><ul>
+<li><strong>Working directory</strong>: Pass absolute paths to file tools. Command tools run in the working directory where the <code>hawa-hands</code> process was started by default; use <code>cwd</code> to override.</li>
+<li><strong>Security restrictions</strong>: <code>Bash</code> blocks commands such as <code>curl</code>, <code>wget</code>, <code>nc</code>, and browsers; <code>PowerShell</code> blocks nested shells, <code>cmd</code>, <code>start</code>, <code>iex</code>, etc.</li>
+<li><strong>Task lifecycle</strong>: Background tasks are stored only in the memory of the current <code>hawa-hands</code> process and are lost when the service stops or restarts.</li>
+<li><strong>Difference from built-in <code>hcode hands</code></strong>: <code>hcode hands</code> is a built-in Hawa Code CLI command (and additionally includes the <code>LSP</code> tool); <code>@dahawa/hawa-hands</code> is an independently installable and deployable npm package and does not include <code>LSP</code>.</li>
+</ul>
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-06-15T15:36:58.315Z" itemprop="dateModified">Last updated: 2026-06-15</time>
+                <time class="article-footer-updated" datetime="2026-12-18T15:35:24.497Z" itemprop="dateModified">Last updated: 2026-12-18</time>
                 <a href="hands.html" class="article-footer-prev" title="hands"><i class="fa fa-chevron-left"></i><span>Prev</span></a><a href="sqlite.html" class="article-footer-next" title="SQLite"><span>Next</span><i class="fa fa-chevron-right"></i></a>
               </footer>
               
@@ -191,7 +315,7 @@ var _hmt = _hmt || [];
           <aside id="article-toc" role="navigation">
             <div id="article-toc-inner">
               <strong class="sidebar-title">Contents</strong>
-              <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Start-the-hands-mcp-service"><span class="toc-text">Start the hands mcp service</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Client-configuration"><span class="toc-text">Client configuration</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Provided-MCP-tools"><span class="toc-text">Provided MCP tools</span></a></li></ol>
+              <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Hands-MCP"><span class="toc-text">Hands MCP</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Starting-the-Server"><span class="toc-text">Starting the Server</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Option-1-Run-directly-with-npx-Recommended"><span class="toc-text">Option 1: Run directly with npx (Recommended)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Option-2-Install-globally-and-run"><span class="toc-text">Option 2: Install globally and run</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Client-Configuration"><span class="toc-text">Client Configuration</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-Local-stdio-setup-mcp-json"><span class="toc-text">1. Local stdio setup (.mcp.json)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-Remote-HTTP-setup-mcp-json"><span class="toc-text">2. Remote HTTP setup (.mcp.json)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-Using-in-Code-Mode-codemode-json"><span class="toc-text">3. Using in Code Mode (.codemode.json)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Provided-MCP-Tools"><span class="toc-text">Provided MCP Tools</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#File-and-search-tools"><span class="toc-text">File and search tools</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Command-execution-tools"><span class="toc-text">Command execution tools</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Background-task-management-tools"><span class="toc-text">Background task management tools</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Environment-Variables-and-Usage-Notes"><span class="toc-text">Environment Variables and Usage Notes</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Environment-variables"><span class="toc-text">Environment variables</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Shell-tool-selection-rules"><span class="toc-text">Shell tool selection rules</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Notes"><span class="toc-text">Notes</span></a></li></ol></li></ol></li></ol>
               <a href="#" id="article-toc-top">Back to Top</a>
             </div>
           </aside>
