@@ -54,8 +54,8 @@
 <meta property="og:description" content="Dahawa Life Plan  An intelligent programming assistant who understands you An intelligent assistant who understands you An assistant who understands you  One is the bottom line reserved for yourself V">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-12-14T13:33:36.677Z">
-<meta property="article:modified_time" content="2026-12-14T13:33:36.677Z">
+<meta property="article:published_time" content="2026-12-19T08:28:43.544Z">
+<meta property="article:modified_time" content="2026-12-19T08:28:43.544Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -129,6 +129,73 @@ var _hmt = _hmt || [];
 <p><strong>One</strong> is the bottom line reserved for yourself</p>
 <h1 id="Versions" class="article-heading"><a href="#Versions" class="headerlink" title="Versions"></a>Versions<a class="article-anchor" href="#Versions" aria-hidden="true"></a></h1><hr>
 <ul>
+<li><p>v2.10.0 (2026-12-19)</p>
+<ul>
+<li>The Read tool now supports Jupyter Notebook (<code>.ipynb</code>) and PDF files</li>
+<li>CodeMode adds a setting to prefer <code>codemode hands</code>; hawa-hands is identified via metadata, and the Codemode hands namespace is standardized</li>
+<li>Fixed mutually exclusive Bash and PowerShell registration for hands based on platform and configuration</li>
+<li>AMessage now supports cross-agent historical message search, with improved hands tool stability</li>
+<li>History supports listing recent history messages with an empty query</li>
+<li>HMemory fixes missed recall for mixed queries with short keywords</li>
+</ul>
+</li>
+<li><p>v2.9.30 (2026-12-18)</p>
+<ul>
+<li>Release/internal adjustments only: release version configuration changes and internal hands design documentation, with no new user-facing features</li>
+</ul>
+</li>
+<li><p>v2.9.29 (2026-12-18)</p>
+<ul>
+<li>Merged the standalone hawa-hands MCP tool service into the monorepo; fixed a ripgrep detection race and added fallback to the bundled rg when system rg is unavailable</li>
+<li>Abstracted tool definitions, unified registration, and completed outputSchema; Bash/PowerShell now return <code>{ success, result }</code></li>
+</ul>
+</li>
+<li><p>v2.9.28 (2026-12-17)</p>
+<ul>
+<li>Upgraded anthropic-sdk to 1.22 and fixed compatibility and protocol-conversion issues; Tool Use now handles malformed tool-input JSON and sanitizes historical non-object input</li>
+</ul>
+</li>
+<li><p>v2.9.27 (2026-12-17)</p>
+<ul>
+<li>Deferred archiving now shows the estimated net word count to be archived when registering pending items; the publishing template now uses glob <code>^15.0.3</code></li>
+</ul>
+</li>
+<li><p>v2.9.26 (2026-12-16)</p>
+<ul>
+<li>Fixed calls with string-encoded JSON arguments and added Proxy Tool unit tests; local databases, session locks, and subpackage runtime files are now ignored</li>
+</ul>
+</li>
+<li><p>v2.9.25 (2026-12-16)</p>
+<ul>
+<li>Proxy Tool now returns JSON Schema directly and uses it as the default format</li>
+</ul>
+</li>
+<li><p>v2.9.24 (2026-12-16)</p>
+<ul>
+<li>Simplified deferred-archiving pending receipts</li>
+</ul>
+</li>
+<li><p>v2.9.23 (2026-12-16)</p>
+<ul>
+<li>Archiving now supports deferred batch archiving and fixes command-tag misclassification</li>
+</ul>
+</li>
+<li><p>v2.9.22 (2026-12-15)</p>
+<ul>
+<li>Corrected Monitor once to run as a background check and report results through Channel; simplified Monitor tool descriptions</li>
+</ul>
+</li>
+<li><p>v2.9.21 (2026-12-15)</p>
+<ul>
+<li>MCP now supports configuring the maximum length of short tool descriptions and refreshes caches according to that limit; fixed SessionOrchestrator repeatedly concatenating new messages, which duplicated request content</li>
+<li>Channel added a zero-configuration Monitor tool supporting one-off execution and streaming listener notifications; unified the Bash/PowerShell executors, with cross-platform shell detection and dynamic hints</li>
+</ul>
+</li>
+<li><p>v2.9.20 (2026-12-14)</p>
+<ul>
+<li>Channel now persists NBS listener configurations and clarifies configuration replacement semantics</li>
+</ul>
+</li>
 <li><p>v2.9.19 (2026-12-13 ~ 2026-12-14)</p>
 <ul>
 <li>hawa-channel added per-subscription enable/disable support for DingTalk: subscriptions[] now accept an enabled field (default true); setting it to false keeps the config while pausing that dws listener process, and toggling it only affects that subscription; configure_dingtalk check and startup login checks skip profiles used only by disabled subscriptions, and overall listening=false when all subscriptions are disabled</li>
@@ -1443,7 +1510,7 @@ var _hmt = _hmt || [];
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-12-14T13:33:36.677Z" itemprop="dateModified">Last updated: 2026-12-14</time>
+                <time class="article-footer-updated" datetime="2026-12-19T08:28:43.544Z" itemprop="dateModified">Last updated: 2026-12-19</time>
                 
               </footer>
               

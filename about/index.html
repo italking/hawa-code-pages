@@ -46,16 +46,16 @@
   <!-- RSS -->
   <link rel="alternate" href="/atom.xml" title="Hawa Code" type="application/atom+xml">
   <!-- Open Graph -->
-  <meta name="description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.19 (2026-12-13 ~ 2026-12-14)  hawa-channel 支持钉钉单个订阅独立启用与禁用：subscriptions[] 新增 enabled 字段（默认 true），设为 false 可保留配置并暂停对应 dws 监听进程，启停切">
+  <meta name="description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.10.0 (2026-12-19)  Read 工具支持读取 Jupyter Notebook（.ipynb）与 PDF CodeMode 新增优先使用 codemode hands 的配置开关；通过元数据识别 hawa-hands，并统一 Codemode ha">
 <meta property="og:type" content="website">
 <meta property="og:title" content="关于">
 <meta property="og:url" content="https://www.hawacode.com/about/">
 <meta property="og:site_name" content="Hawa Code">
-<meta property="og:description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.9.19 (2026-12-13 ~ 2026-12-14)  hawa-channel 支持钉钉单个订阅独立启用与禁用：subscriptions[] 新增 enabled 字段（默认 true），设为 false 可保留配置并暂停对应 dws 监听进程，启停切">
+<meta property="og:description" content="Dahawa 人生规划  一个懂你的、智能编程助手 一个懂你的、智能助手 一个懂你的、助手  一个   是留给自己的底线 版本  v2.10.0 (2026-12-19)  Read 工具支持读取 Jupyter Notebook（.ipynb）与 PDF CodeMode 新增优先使用 codemode hands 的配置开关；通过元数据识别 hawa-hands，并统一 Codemode ha">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.hawacode.com/icon/og-image-wide.png">
-<meta property="article:published_time" content="2026-12-14T13:32:50.205Z">
-<meta property="article:modified_time" content="2026-12-14T13:32:50.205Z">
+<meta property="article:published_time" content="2026-12-19T08:28:42.861Z">
+<meta property="article:modified_time" content="2026-12-19T08:28:42.861Z">
 <meta property="article:author" content="Hawa Code">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://www.hawacode.com/icon/twitter-summary.png">
@@ -129,6 +129,73 @@ var _hmt = _hmt || [];
 <p><strong>一个</strong>   是留给自己的底线</p>
 <h1 id="版本" class="article-heading"><a href="#版本" class="headerlink" title="版本"></a>版本<a class="article-anchor" href="#版本" aria-hidden="true"></a></h1><hr>
 <ul>
+<li><p>v2.10.0 (2026-12-19)</p>
+<ul>
+<li>Read 工具支持读取 Jupyter Notebook（<code>.ipynb</code>）与 PDF</li>
+<li>CodeMode 新增优先使用 <code>codemode hands</code> 的配置开关；通过元数据识别 hawa-hands，并统一 Codemode hands 命名空间</li>
+<li>修复 hands 的 Bash 与 PowerShell 工具按平台与配置互斥注册</li>
+<li>AMessage 支持跨 Agent 历史消息检索，并优化 hands 工具稳定性</li>
+<li>History 支持空查询列出最近历史消息</li>
+<li>HMemory 修复短关键词混合查询漏召回</li>
+</ul>
+</li>
+<li><p>v2.9.30 (2026-12-18)</p>
+<ul>
+<li>发布/内部调整：仅包含发布版本配置变更和 hands 内部方案文档，无新增用户功能</li>
+</ul>
+</li>
+<li><p>v2.9.29 (2026-12-18)</p>
+<ul>
+<li>将 hawa-hands 独立 MCP 工具服务合并至 monorepo；修复 ripgrep 检测并发问题，系统 rg 缺失时使用内置 rg</li>
+<li>抽象 Tool 定义与统一注册并补齐 outputSchema；Bash/PowerShell 返回结构统一为 <code>{ success, result }</code></li>
+</ul>
+</li>
+<li><p>v2.9.28 (2026-12-17)</p>
+<ul>
+<li>升级 anthropic-sdk 至 1.22，并修复兼容及协议转换问题；Tool Use 对损坏的工具入参 JSON 增加兜底，并清洗历史非对象 input</li>
+</ul>
+</li>
+<li><p>v2.9.27 (2026-12-17)</p>
+<ul>
+<li>延迟归档登记 pending 时同步展示预计归档净词数；发布模板 glob 升级至 <code>^15.0.3</code></li>
+</ul>
+</li>
+<li><p>v2.9.26 (2026-12-16)</p>
+<ul>
+<li>修复字符串 JSON 格式入参调用问题，补充 Proxy Tool 单元测试；忽略本地数据库、会话锁及子包运行时文件</li>
+</ul>
+</li>
+<li><p>v2.9.25 (2026-12-16)</p>
+<ul>
+<li>Proxy Tool 支持直接返回 JSON Schema，并设为默认格式</li>
+</ul>
+</li>
+<li><p>v2.9.24 (2026-12-16)</p>
+<ul>
+<li>精简延迟归档 pending 回执</li>
+</ul>
+</li>
+<li><p>v2.9.23 (2026-12-16)</p>
+<ul>
+<li>归档支持延迟批量归档，并修复命令标签误判</li>
+</ul>
+</li>
+<li><p>v2.9.22 (2026-12-15)</p>
+<ul>
+<li>修正 Monitor once 为后台检查，并通过 Channel 通知结果；精简 Monitor 工具描述</li>
+</ul>
+</li>
+<li><p>v2.9.21 (2026-12-15)</p>
+<ul>
+<li>MCP 支持配置工具简要描述字数上限，并按上限刷新缓存；修复 SessionOrchestrator 重复拼接新消息导致请求内容重复的问题</li>
+<li>Channel 新增零配置 Monitor 工具，支持单次执行与流式监听通知；统一 Bash/PowerShell 执行器，支持跨平台 Shell 探测与动态提示</li>
+</ul>
+</li>
+<li><p>v2.9.20 (2026-12-14)</p>
+<ul>
+<li>Channel 支持保存 NBS 监听配置，并明确配置替换语义</li>
+</ul>
+</li>
 <li><p>v2.9.19 (2026-12-13 ~ 2026-12-14)</p>
 <ul>
 <li>hawa-channel 支持钉钉单个订阅独立启用与禁用：subscriptions[] 新增 enabled 字段（默认 true），设为 false 可保留配置并暂停对应 dws 监听进程，启停切换仅影响对应订阅源；configure_dingtalk check 与启动登录检查跳过禁用项使用的 profile，全部禁用时整体 listening=false</li>
@@ -1443,7 +1510,7 @@ var _hmt = _hmt || [];
 </body></html>
               </div>
               <footer class="article-footer">
-                <time class="article-footer-updated" datetime="2026-12-14T13:32:50.205Z" itemprop="dateModified">上次更新：2026-12-14</time>
+                <time class="article-footer-updated" datetime="2026-12-19T08:28:42.861Z" itemprop="dateModified">上次更新：2026-12-19</time>
                 
               </footer>
               
